@@ -1,0 +1,21 @@
+RECEIPT_ID: R07
+SOURCE_TITLE: Impractical Jokers Wiki (Fandom) - Season Punishment Count & Cast Profiles
+URL: https://impractical-jokers.fandom.com/wiki/Impractical_Jokers
+SECONDARY_URLS: https://impractical-jokers.fandom.com/wiki/Sal_Vulcano , https://impractical-jokers.fandom.com/wiki/Brian_Quinn , https://impractical-jokers.fandom.com/wiki/Joe_Gatto
+RETRIEVED_DATE: 2026-12-13
+
+VERIFIED EXCERPTS:
+- Season-by-season Punishment Count table (As of Season 10, Episode 17; 248 episodes):
+  S1 (16 eps): Q=4, Murr=5, Sal=5, Joe=5
+  S2 (28 eps): Q=7, Murr=8, Sal=10, Joe=6
+  S3 (31 eps): Q=7, Murr=9, Sal=10, Joe=6
+  S4 (26 eps): Q=5, Murr=9, Sal=8, Joe=6
+  S5 (26 eps): Q=7, Murr=8, Sal=10, Joe=7
+  S6 (26 eps): Q=8, Murr=9, Sal=9, Joe=4
+  S7 (26 eps): Q=7, Murr=7, Sal=9, Joe=5
+  S8 (26 eps): Q=6, Murr=9, Sal=7, Joe=5
+  S9 (26 eps): Q=5, Murr=9, Sal=9, Joe=4
+  S10 (17 eps): Q=5, Murr=4, Sal=8, Joe=0
+- ARITHMETIC AUDIT NOTE: The Fandom Wiki's printed Total row lists Q=61, Murr=76, Sal=85, Joe=47. However, exact summation of the 10 season rows yields Q=61, Murr=77, Sal=85, Joe=48. Magma uses the exact column sums (Sal=85, Murr=77, Q=61, Joe=48); the Ash Audit flags this public-wiki arithmetic error explicitly.
+- Seasons 1–8 (205 episodes, all 4 present) exact column sums: Sal=68, Murr=64, Q=51, Joe=44 (consistent with March 2020 cast trivia: Sal=68, Q=51, Joe=44).
+- Sal Vulcano documented phobias & prior job: germophobia/mysophobia, acrophobia (heights), ailurophobia (cats); worked as a pizza delivery guy before fame.

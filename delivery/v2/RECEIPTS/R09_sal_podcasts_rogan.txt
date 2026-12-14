@@ -1,0 +1,9 @@
+RECEIPT_ID: R09
+SOURCE_TITLE: The Joe Rogan Experience #2159 - Sal Vulcano (Episode Description & Transcript)
+URL: https://podcasts.happyscribe.com/the-joe-rogan-experience/2159-sal-vulcano
+RETRIEVED_DATE: 2026-12-13
+PUBLISHED_DATE: 2024-05-31
+
+VERIFIED EXCERPTS:
+- "Sal Vulcano is a stand-up comic and the co-creator, star, and executive producer of the comedy show 'Impractical Jokers.' He's also the co-host of the podcasts 'Hey Babe!' with Chris Distefano and 'Taste Buds' with Joe DeRosa. Catch his new special, 'Terrified,' on YouTube."
+- Taste Buds is a dedicated food-argument comedy podcast co-hosted by Sal Vulcano and Joe DeRosa (used as a public food-combat indicator in Magma C3).

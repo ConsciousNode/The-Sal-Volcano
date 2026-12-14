@@ -1,0 +1,10 @@
+RECEIPT_ID: R06
+SOURCE_TITLE: Volcano & Vulcano - Wikipedia
+URL: https://en.wikipedia.org/wiki/Volcano
+SECONDARY_URL: https://en.wikipedia.org/wiki/Vulcano
+RETRIEVED_DATE: 2026-12-13
+
+VERIFIED EXCERPTS:
+- "The word volcano originates from the early 17th century, derived from the Italian name Vulcano, a volcanic island in the Aeolian Islands of Italy, which in turn comes from the Latin name Volcanus or Vulcanus, referring to Vulcan, the god of fire in Roman mythology."
+- "Vulcano (Sicilian: Vurcanu) is a small volcanic island belonging to Italy in the Tyrrhenian Sea, about 20 km north of Sicily... The English word 'volcano' and its equivalents in several European languages derive from the name of this island."
+- Application to subjects: Sal Vulcano shares the exact Italian toponym "Vulcano". Brian Quinn, James Murray, and Joe Gatto have zero volcanic surname etymology.

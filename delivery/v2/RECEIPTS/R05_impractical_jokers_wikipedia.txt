@@ -1,0 +1,12 @@
+RECEIPT_ID: R05
+SOURCE_TITLE: Impractical Jokers & The Tenderloins - Wikipedia
+URL: https://en.wikipedia.org/wiki/Impractical_Jokers
+SECONDARY_URL: https://en.wikipedia.org/wiki/The_Tenderloins
+RETRIEVED_DATE: 2026-12-13
+
+VERIFIED EXCERPTS:
+- Impractical Jokers premiered December 15, 2011 on TruTV; moved to TBS (simulcast S10, exclusive from March 2024). 13 seasons, 294 episodes (+46 specials) as of September 3, 2026.
+- Starring Brian "Q" Quinn, James "Murr" Murray, Sal Vulcano, and formerly Joe Gatto (Seasons 1–9).
+- All four comedians met in freshman religion class at Monsignor Farrell High School on Staten Island in 1990 and joined the high school Improvisation Club.
+- The troupe name "The Tenderloins" was selected from a list of words Sal Vulcano kept that he found embarrassing to say.
+- In 2007, The Tenderloins won the $100,000 grand prize in NBC's "It's Your Show" competition for "Time Thugs".

@@ -1,0 +1,22 @@
+RECEIPT_ID: R03
+SOURCE_TITLE: James Murray (comedian) - Wikipedia
+URL: https://en.wikipedia.org/wiki/James_Murray_(comedian)
+RETRIEVED_DATE: 2026-12-13
+PAGE_LAST_EDITED: 2026-12-04 23:29 UTC
+
+VERIFIED EXCERPTS:
+- Full name: James Stephen "Murr" Murray (born May 1, 1976, Staten Island, New York City).
+- Education: Monsignor Farrell High School (graduated 1994, Improvisation Club); Georgetown University (BA).
+- Impractical Jokers: Main cast (294 episodes as of Dec 2026); executive producer. Former SVP of Development at NorthSouth Productions (until Feb 2018).
+- Permanent ink / marriage punishments: Received skydiving ferret tattoo in S3E26 ("The Permanent Punishment"). Legally married Sal Vulcano's sister Jenna Vulcano on March 13, 2014 as part of S3 finale "Brother-in-Loss" (annulled shortly thereafter).
+- Published books (9 novels documented in Bibliography):
+  1. Awakened (2018)
+  2. The Brink (2019)
+  3. Obliteration (2020)
+  4. Don't Move (2020; adapted into 2026 feature film)
+  5. The Stowaway (2021)
+  6. Area 51 Interns: Alien Summer (2022)
+  7. Area 51 Interns: Zoned Out (2022)
+  8. Area 51 Interns: Time Chasers (2023)
+  9. You Better Watch Out (2024)
+- Touring: Murr Live solo interactive tour (2021–present). No released solo TV stand-up special listed in filmography.
