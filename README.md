@@ -2,9 +2,9 @@
 
 A deterministic eruption engine, its spectacle renderer, and the audit that measures the ash.
 
-**Status:** Spec package only. No build yet. Preregistration and Clean Room v2 prompt are ready for Neon.
+**Live:** [consciousnode.github.io/The-Sal-Volcano](https://consciousnode.github.io/The-Sal-Volcano/) (Phase 2)
 
-One HTML file when it ships. Zero dependencies. Offline. Everything generated in code. MIT.
+One HTML file. Zero dependencies. Offline. Everything generated in code. MIT.
 
 ---
 
@@ -12,54 +12,38 @@ One HTML file when it ships. Zero dependencies. Offline. Everything generated in
 
 Sal Vulcano is treated as a geological event.
 
-The project produces:
+1. **The Magma** — a deterministic pipeline that turns publicly checkable facts about Sal Vulcano into a single integer: the **Volcanic Index** (“the Boom” = **2,655**).
+2. **The Eruption** — a self-contained HTML spectacle that presents the Index as proof. Phase 2 wraps the audited core in a full 3D Vulcano (cameras, seismograph / phase portrait, survival mode, formant audio, ternary state word, PDE heatmap).
+3. **The Ash Audit** — independent measurement. Verdict: **mostly advocacy-driven** (64.2% of Sal’s score and 95.1% of his lead over #2 are advocacy artifacts). Rank reversals under alternative codings; S1–S8 rate edge is not significant (p = 0.6724).
 
-1. **The Magma** — a deterministic pipeline that turns publicly checkable facts about Sal Vulcano into a single integer: the **Volcanic Index** (also called “the Boom”).
-2. **The Eruption** — a self-contained HTML spectacle that presents the Volcanic Index as decisive proof that Sal is a walking geological event.
-3. **The Ash Audit** — an independent measurement of how much actual merit the argument contains once the rhetoric is stripped away.
+The Eruption is allowed to be loud. It is not allowed to lie. The Ash Audit keeps it honest.
 
-The Eruption is allowed to be loud, beautiful, and over-the-top.  
-It is not allowed to lie.  
-The Ash Audit exists to keep it honest.  
-They ship together and cannot be separated.
-
-The claim (verbatim in every Eruption):
-
+**Claim (verbatim):**  
 > “Sal Vulcano is a walking, talking, pizza-grease-covered geological event, and the Volcanic Index proves it.”
 
-The claim is absurdist by design. That is the point.
-
 ---
 
-## Files
+## Deliveries
 
-| Path | Purpose |
+| Path | What |
 | --- | --- |
-| `PREREGISTRATION.md` | What counts as complete, written before any build exists |
-| `CONCEPT.md` | The idea and the lesson, fixed before data |
-| `specs/v1/PROMPT.md` | The Clean Room v2 build prompt for Neon |
-| `specs/v1/MANIFEST.md` | Exact files that accompany the prompt |
-| `LICENSE` | MIT |
-| `README.md` | This file |
-
-Later (after delivery):
-
-- `delivery/` — exactly as received from the builder
-- `versions/` — frozen snapshots
-- `AUDIT.md` + `audit/` — independent checks
-- `index.html` — the published Eruption (after audit)
+| `delivery/v1/` | Neon one-shot of the audited Magma + case-file Eruption + Ash Audit (pre-3D) |
+| `delivery/v2/` | Phase 2: same audited Magma (2,655) × interactive 3D Vulcano & Ash Audit |
+| `AUDIT.md` | Independent audit of delivery/v1 (accepted) |
+| `index.html` | Phase 2 Eruption (GitHub Pages) |
 
 ---
 
-## Method
+## Spec & method
 
-Written from the studio’s Clean Room template v2 (commit `6c05623`).  
-Same discipline as Murranary and the Quinnteger draft: preregister the rules before the data, separate advocacy from measurement, keep every receipt visible, allow “I can’t.”
+- `PREREGISTRATION.md` — rules fixed before the build  
+- `CONCEPT.md` — idea and lesson  
+- `specs/v1/` — Clean Room v2 prompt that produced v1  
+
+Same discipline as Murranary: preregister, separate advocacy from measurement, receipts visible, “I can’t” allowed.
 
 Studio: ConsciousNode SoftWorks  
-Concept & constraints: Kham  
-Spec: Grok (full creative control granted)  
-Builder (when the shot goes out): Gemini Neon  
+Concept: Kham · Spec: Grok · Builds: Gemini Neon  
 
 ---
 
