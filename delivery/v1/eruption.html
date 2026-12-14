@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE SAL VOLCANO — Case File SV-2655</title>
+<style>
+  :root {
+    --bg: #0c0a09;
+    --bg-panel: #171311;
+    --bg-card: #1f1916;
+    --border: #3a2921;
+    --text: #f5efe6;
+    --muted: #b8a898;
+    --lava: #ff4d1a;
+    --magma: #ff9a1f;
+    --grease: #f5c842;
+    --ash: #8c857e;
+    --danger: #ff3b3b;
+    --ok: #4ade80;
+    --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --serif: Georgia, "Times New Roman", serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(circle at 50% 0%, #2b1208 0%, var(--bg) 58%);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.55;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 18px 64px; }
+  .case-stamp {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 10px; padding: 10px 14px; border: 1px solid var(--border);
+    background: rgba(23, 19, 17, 0.9); font-family: var(--mono); font-size: 12px;
+    letter-spacing: 0.08em; text-transform: uppercase; color: var(--grease);
+    border-radius: 6px; margin-bottom: 18px;
+  }
+  .hero {
+    position: relative; border: 1px solid var(--border); border-radius: 12px;
+    overflow: hidden; background: #120c09;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), 0 0 40px rgba(255, 77, 26, 0.15);
+  }
+  #volcanoCanvas {
+    display: block; width: 100%; height: 340px; background: #0d0806;
+  }
+  .hero-overlay {
+    padding: 26px 28px 28px;
+    background: linear-gradient(180deg, rgba(18,12,9,0.2) 0%, rgba(18,12,9,0.96) 24%, #140f0d 100%);
+    margin-top: -36px; position: relative;
+  }
+  .kicker {
+    font-family: var(--mono); font-size: 12px; letter-spacing: 0.16em;
+    color: var(--magma); text-transform: uppercase; margin-bottom: 6px;
+  }
+  h1 {
+    margin: 0 0 12px; font-size: clamp(2.1rem, 5vw, 3.6rem);
+    line-height: 1.02; letter-spacing: -0.02em; text-transform: uppercase;
+    background: linear-gradient(90deg, #fff5e6 0%, var(--grease) 45%, var(--lava) 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .claim-box {
+    border-left: 4px solid var(--lava); background: rgba(255, 77, 26, 0.09);
+    padding: 14px 18px; border-radius: 0 8px 8px 0; margin: 14px 0 20px;
+    font-family: var(--serif); font-size: clamp(1.1rem, 2.2vw, 1.45rem);
+    font-style: italic; color: #fff8ee;
+  }
+  .boom-grid {
+    display: grid; grid-template-columns: 1.1fr 1.3fr; gap: 18px; align-items: stretch;
+  }
+  @media (max-width: 780px) { .boom-grid { grid-template-columns: 1fr; } }
+  .boom-card {
+    background: linear-gradient(145deg, #24130c, #160e0b);
+    border: 1px solid #592614; border-radius: 10px; padding: 20px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .boom-label {
+    font-family: var(--mono); font-size: 12px; color: var(--muted);
+    letter-spacing: 0.12em; text-transform: uppercase;
+  }
+  .boom-number {
+    font-family: var(--mono); font-size: clamp(3.4rem, 7vw, 5.2rem);
+    font-weight: 900; line-height: 1; color: var(--grease);
+    text-shadow: 0 0 26px rgba(255, 77, 26, 0.55); margin: 8px 0;
+  }
+  .boom-sub { font-size: 13px; color: var(--muted); }
+  .controls-bar {
+    display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px;
+  }
+  button {
+    cursor: pointer; font-family: var(--mono); font-size: 13px; font-weight: 700;
+    border-radius: 6px; padding: 10px 16px; border: 1px solid var(--lava);
+    transition: transform 0.1s ease, background 0.15s ease;
+  }
+  button:active { transform: scale(0.97); }
+  .btn-erupt {
+    background: linear-gradient(135deg, var(--lava), #c92a09); color: #fff;
+    box-shadow: 0 0 18px rgba(255, 77, 26, 0.4);
+  }
+  .btn-erupt:hover { background: linear-gradient(135deg, #ff6433, var(--lava)); }
+  .btn-ghost {
+    background: #1f1815; color: var(--text); border-color: var(--border);
+  }
+  .btn-ghost:hover { border-color: var(--magma); color: var(--grease); }
+  .seismo-card {
+    background: #120e0c; border: 1px solid var(--border); border-radius: 10px;
+    padding: 16px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  #seismoCanvas { width: 100%; height: 110px; display: block; background: #0a0807; border-radius: 6px; border: 1px solid #2b201a; }
+  .noir-napkin {
+    margin-top: 18px; padding: 16px 20px; border: 1px dashed #6b5130;
+    background: rgba(245, 200, 66, 0.05); border-radius: 8px;
+    font-family: var(--serif); font-size: 15px; color: #e8dcc8;
+  }
+  .tabs {
+    display: flex; flex-wrap: wrap; gap: 8px; margin: 28px 0 16px;
+    border-bottom: 1px solid var(--border); padding-bottom: 12px;
+  }
+  .tab-btn {
+    background: var(--bg-panel); color: var(--muted); border: 1px solid var(--border);
+    padding: 9px 15px; border-radius: 6px; font-size: 13px;
+  }
+  .tab-btn.active {
+    background: var(--lava); color: #fff; border-color: var(--lava);
+  }
+  .panel {
+    display: none; background: var(--bg-panel); border: 1px solid var(--border);
+    border-radius: 10px; padding: 22px;
+  }
+  .panel.active { display: block; }
+  h2 {
+    margin: 0 0 10px; font-size: 1.35rem; color: var(--grease);
+    letter-spacing: 0.02em;
+  }
+  h3 { margin: 20px 0 8px; font-size: 1.05rem; color: var(--magma); }
+  p { margin: 0 0 12px; color: #e2d6c7; }
+  table {
+    width: 100%; border-collapse: collapse; margin: 12px 0 16px; font-size: 13.5px;
+  }
+  th, td {
+    text-align: left; padding: 9px 10px; border-bottom: 1px solid #2e221b;
+    vertical-align: top;
+  }
+  th {
+    font-family: var(--mono); font-size: 11.5px; text-transform: uppercase;
+    letter-spacing: 0.06em; color: var(--muted); background: #120e0c;
+  }
+  td.num, th.num { text-align: right; font-family: var(--mono); }
+  .mono { font-family: var(--mono); font-size: 12.5px; }
+  .badge {
+    display: inline-block; padding: 2px 6px; border-radius: 4px;
+    background: #331910; color: var(--magma); font-family: var(--mono);
+    font-size: 11px; font-weight: 700; margin-right: 6px;
+  }
+  .bar-row { margin-bottom: 12px; }
+  .bar-meta {
+    display: flex; justify-content: space-between; font-size: 14px;
+    margin-bottom: 4px; font-weight: 600;
+  }
+  .bar-track {
+    height: 16px; background: #261d18; border-radius: 8px; overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%; background: linear-gradient(90deg, #756b63, #a6998e);
+    border-radius: 8px;
+  }
+  .bar-sal {
+    background: linear-gradient(90deg, var(--lava), var(--grease));
+  }
+  .audit-banner {
+    background: #1b1111; border: 1px solid #6e2222; border-left: 5px solid var(--danger);
+    padding: 16px 18px; border-radius: 8px; margin-bottom: 18px;
+  }
+  .audit-banner strong { color: #ff8080; }
+  .stat-strip {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px; margin: 16px 0;
+  }
+  .stat-tile {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 8px; padding: 14px;
+  }
+  .stat-tile .k { font-family: var(--mono); font-size: 11px; color: var(--muted); text-transform: uppercase; }
+  .stat-tile .v { font-family: var(--mono); font-size: 1.55rem; font-weight: 800; color: var(--text); margin-top: 4px; }
+  .win-sal { color: var(--grease); font-weight: 700; }
+  .win-flip { color: #ff7b7b; font-weight: 700; }
+  .subject-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .pill {
+    background: #241b16; color: var(--muted); border: 1px solid var(--border);
+    padding: 6px 12px; border-radius: 20px; font-size: 12.5px;
+  }
+  .pill.active { background: var(--magma); color: #120c09; border-color: var(--magma); }
+  .receipt-card {
+    background: #120e0c; border: 1px solid var(--border); border-radius: 8px;
+    padding: 14px 16px; margin-bottom: 12px;
+  }
+  .receipt-head {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+    font-family: var(--mono); font-size: 12px; color: var(--grease); margin-bottom: 8px;
+  }
+  .receipt-body {
+    white-space: pre-wrap; font-family: var(--mono); font-size: 12px;
+    color: #d7cab9; background: #0b0908; padding: 10px; border-radius: 6px;
+    border: 1px solid #241b16; overflow-x: auto;
+  }
+  footer {
+    margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border);
+    font-family: var(--mono); font-size: 12px; color: var(--muted);
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
+  }
+  @keyframes shake {
+    0%, 100% { transform: translate(0, 0); }
+    20% { transform: translate(-4px, 3px); }
+    40% { transform: translate(4px, -3px); }
+    60% { transform: translate(-3px, -2px); }
+    80% { transform: translate(3px, 2px); }
+  }
+  .shaking { animation: shake 0.35s ease-in-out 2; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="case-stamp">
+    <span>CASE FILE // SV-2655 // STATEN ISLAND SEISMIC DESK</span>
+    <span>OFFLINE SELF-CONTAINED ARTIFACT &middot; ZERO EXTERNAL REQUESTS</span>
+  </div>
+
+  <section class="hero" id="heroBox">
+    <canvas id="volcanoCanvas" width="1080" height="340" aria-label="Procedural volcano eruption canvas"></canvas>
+    <div class="hero-overlay">
+      <div class="kicker">THE MAGMA SPEAKS &middot; DETERMINISTIC ADVOCACY ENGINE v1</div>
+      <h1>THE SAL VOLCANO</h1>
+      <div class="claim-box">&ldquo;Sal Vulcano is a walking, talking, pizza-grease-covered geological event, and the Volcanic Index proves it.&rdquo;</div>
+
+      <div class="boom-grid">
+        <div class="boom-card">
+          <div>
+            <div class="boom-label">VOLCANIC INDEX (&ldquo;THE BOOM&rdquo;) &mdash; SAL VULCANO</div>
+            <div class="boom-number" id="boomDisplay">2,655</div>
+            <div class="boom-sub">
+              Single deterministic integer computed by <code>magma.py</code> from 9 cited public receipts.
+              Beats #2 James Murray (1,030) by <strong>+157.8%</strong> under Magma advocacy weights.
+            </div>
+          </div>
+          <div class="controls-bar">
+            <button class="btn-erupt" id="eruptBtn" type="button">TRIGGER ERUPTION</button>
+            <button class="btn-ghost" id="soundBtn" type="button">AUDIO: OFF (WEB AUDIO SYNTH)</button>
+            <button class="btn-ghost" id="jumpAuditBtn" type="button">OPEN ASH AUDIT</button>
+          </div>
+        </div>
+
+        <div class="seismo-card">
+          <div class="boom-label">LIVE SEISMOGRAPH &mdash; STATEN ISLAND CALDERA</div>
+          <canvas id="seismoCanvas" width="520" height="110" aria-label="Procedural seismograph"></canvas>
+          <div class="boom-sub" id="seismoStatus">
+            Status: PRESSURIZED. Click <strong>TRIGGER ERUPTION</strong> to test peak magnitude, or inspect the raw ledger and Ash Audit below.
+          </div>
+        </div>
+      </div>
+
+      <div class="noir-napkin">
+        <strong>Exhibit A (Greasy Napkin on the Dashboard):</strong> She didn&rsquo;t give a name. She just left the grease stain and told us to open it up.
+        The Eruption is loud by design, but every bolt is exposed: inspect the exact arithmetic, compare all four Jokers, read all 9 receipts, and face the Ash Audit below.
+      </div>
+    </div>
+  </section>
+
+  <nav class="tabs" role="tablist" aria-label="Inspection panels">
+    <button class="tab-btn active" data-tab="magma" type="button">1. The Magma Ledger</button>
+    <button class="tab-btn" data-tab="controls" type="button">2. All 4 Jokers (Controls)</button>
+    <button class="tab-btn" data-tab="audit" type="button">3. The Ash Audit (Unimpressed)</button>
+    <button class="tab-btn" data-tab="receipts" type="button">4. Receipt Vault (R01&ndash;R09)</button>
+  </nav>
+
+  <!-- TAB 1: MAGMA -->
+  <section class="panel active" id="panel-magma">
+    <h2>The Magma: Deterministic Fact &rarr; Volcanic Index</h2>
+    <p>Select any of the four main <em>Impractical Jokers</em> below to inspect the exact component-by-component arithmetic produced by <code>magma.py</code>. Every component cites its source receipt ID and discloses its advocacy bias.</p>
+    <div class="subject-pills" id="subjectPills"></div>
+    <table>
+      <thead>
+        <tr>
+          <th>Component</th>
+          <th>Exact Calculation</th>
+          <th class="num">Points</th>
+          <th>Receipts</th>
+        </tr>
+      </thead>
+      <tbody id="magmaTableBody">
+        <tr><td><span class='badge'>C1</span> Seismic Punishment Load</td><td class='mono'>85 punishments (S1-S10E17) x 10</td><td class='num'><strong>+850</strong></td><td class='mono'>R07</td></tr>
+<tr><td><span class='badge'>C2</span> Nominative Geological Resonance</td><td class='mono'>1 x 500 (exact surname match to Italian volcanic island Vulcano)</td><td class='num'><strong>+500</strong></td><td class='mono'>R01, R06</td></tr>
+<tr><td><span class='badge'>C3</span> Pizza-Grease &amp; Food-Combat Coefficient</td><td class='mono'>1*250 (pizza job) + 1*200 (Taste Buds) + 0*50 (food book/dogs)</td><td class='num'><strong>+450</strong></td><td class='mono'>R04, R07, R09</td></tr>
+<tr><td><span class='badge'>C4</span> Phobic Pressure Chamber</td><td class='mono'>3 documented phobias x 120</td><td class='num'><strong>+360</strong></td><td class='mono'>R02, R07</td></tr>
+<tr><td><span class='badge'>C5</span> Permanent Ink &amp; Identity Eruptions</td><td class='mono'>(2 tattoos + 2 identity/marriage punishments) x 80</td><td class='num'><strong>+320</strong></td><td class='mono'>R01, R02, R03, R04, R07</td></tr>
+<tr><td><span class='badge'>C6</span> Staten Island Tectonic Baseline + Solo Special</td><td class='mono'>1*100 (Staten Island / Tenderloins) + 1*75 (solo TV stand-up special)</td><td class='num'><strong>+175</strong></td><td class='mono'>R01, R02, R03, R04, R05</td></tr>
+      </tbody>
+    </table>
+    <p class="mono" id="magmaTotalLine">TOTAL VOLCANIC INDEX (Sal Vulcano): 2,655</p>
+  </section>
+
+  <!-- TAB 2: CONTROLS -->
+  <section class="panel" id="panel-controls">
+    <h2>Head-to-Head Control Subjects (M3)</h2>
+    <p>The identical <code>magma.py</code> pipeline run on Sal Vulcano and all three control subjects (James Murray, Brian Quinn, and Joe Gatto) under the same weights.</p>
+    <div id="jokerBars"><div class='bar-row row-sal'><div class='bar-meta'><span>#1 Sal Vulcano</span><span class='mono'>2,655</span></div><div class='bar-track'><div class='bar-fill bar-sal' style='width:100.0%'></div></div></div>
+<div class='bar-row '><div class='bar-meta'><span>#2 James Murray</span><span class='mono'>1,030</span></div><div class='bar-track'><div class='bar-fill' style='width:38.8%'></div></div></div>
+<div class='bar-row '><div class='bar-meta'><span>#3 Brian Quinn</span><span class='mono'>910</span></div><div class='bar-track'><div class='bar-fill' style='width:34.3%'></div></div></div>
+<div class='bar-row '><div class='bar-meta'><span>#4 Joe Gatto</span><span class='mono'>705</span></div><div class='bar-track'><div class='bar-fill' style='width:26.6%'></div></div></div></div>
+    <h3>Season-by-Season Punishment Ledger (R07, Seasons 1&ndash;10E17)</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Season</th>
+          <th class="num">Episodes</th>
+          <th class="num">Sal</th>
+          <th class="num">Murr</th>
+          <th class="num">Q</th>
+          <th class="num">Joe</th>
+        </tr>
+      </thead>
+      <tbody id="seasonTableBody"></tbody>
+    </table>
+  </section>
+
+  <!-- TAB 3: ASH AUDIT -->
+  <section class="panel" id="panel-audit">
+    <h2>The Ash Audit: Measuring What Survives When the Smoke Clears</h2>
+    <div class="audit-banner">
+      <strong>AUDIT VERDICT: MOSTLY ADVOCACY-DRIVEN (64.2% of Sal&#x27;s score and 95.1% of his lead over #2 are advocacy artifacts)</strong><br>
+      The Eruption is loud. The Ash Audit is unimpressed. Strip the surname pun and custom-fitted trivia weights, and Sal&rsquo;s 157.8% lead shrinks to a statistically insignificant +1.95 percentage-point edge over James Murray (p = 0.6724) that <strong>reverses</strong> under an independent public fan tally (R08).
+    </div>
+
+    <div class="stat-strip">
+      <div class="stat-tile">
+        <div class="k">Advocacy Share of Sal&rsquo;s Boom</div>
+        <div class="v">64.2%</div>
+      </div>
+      <div class="stat-tile">
+        <div class="k">Advocacy Share of Margin vs #2</div>
+        <div class="v">95.1%</div>
+      </div>
+      <div class="stat-tile">
+        <div class="k">S1&ndash;S8 Sal vs Murr p-value</div>
+        <div class="v">0.6724</div>
+      </div>
+      <div class="stat-tile">
+        <div class="k">Sal #1 Win Rate (1,000 Neutral Draws)</div>
+        <div class="v">67.6%</div>
+      </div>
+    </div>
+
+    <h3>Sensitivity Analysis: 7 Alternative Codings (A0&ndash;A6)</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Scenario</th>
+          <th class="num">Sal</th>
+          <th class="num">Murr</th>
+          <th class="num">Q</th>
+          <th class="num">Joe</th>
+          <th>Winner</th>
+          <th class="num">Sal Rank</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>A0</strong>: Baseline Magma v1 (Advocacy Formula)</td><td class='num'>2655</td><td class='num'>1030</td><td class='num'>910</td><td class='num'>705</td><td class='win-sal'>Sal Vulcano</td><td class='num'>#1</td></tr>
+<tr><td><strong>A1</strong>: Drop Nominative Determinism (C2 = 0)</td><td class='num'>2155</td><td class='num'>1030</td><td class='num'>910</td><td class='num'>705</td><td class='win-sal'>Sal Vulcano</td><td class='num'>#1</td></tr>
+<tr><td><strong>A2</strong>: Symmetric Food Coding (No Surname Pun; 100 pts/Food Fact)</td><td class='num'>1905</td><td class='num'>1030</td><td class='num'>910</td><td class='num'>2155</td><td class='win-flip'>Joe Gatto</td><td class='num'>#2</td></tr>
+<tr><td><strong>A3</strong>: Pure Show Punishments Only (Wiki S1-S10E17)</td><td class='num'>85</td><td class='num'>77</td><td class='num'>61</td><td class='num'>48</td><td class='win-sal'>Sal Vulcano</td><td class='num'>#1</td></tr>
+<tr><td><strong>A4</strong>: Exposure-Normalized Punishment Rate % (S1-S8 Shared 205 Eps, Wiki R07)</td><td class='num'>33.17</td><td class='num'>31.22</td><td class='num'>24.88</td><td class='num'>21.46</td><td class='win-sal'>Sal Vulcano</td><td class='num'>#1</td></tr>
+<tr><td><strong>A5</strong>: Alternative Public Source (Reddit S1-S8 Fan Tally, R08)</td><td class='num'>61</td><td class='num'>62</td><td class='num'>45</td><td class='num'>43</td><td class='win-flip'>James Murray</td><td class='num'>#2</td></tr>
+<tr><td><strong>A6</strong>: Broadened Neutral Career &amp; Endurance Control Index</td><td class='num'>979</td><td class='num'>1459</td><td class='num'>1419</td><td class='num'>839</td><td class='win-flip'>James Murray</td><td class='num'>#3</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Monte Carlo Neutral Weight Stress Test (1,000 Seeded Draws, Seed 20261213)</h3>
+    <p>Across 1,000 deterministic uniform random weight draws over 7 non-pun public dimensions (Wiki S1&ndash;S8 rate, Reddit S1&ndash;S8 count, tattoo/identity punishments, phobias, published books, FDNY years, symmetric food facts):</p>
+    <div id="mcBars"></div>
+
+    <h3>Public Source Discrepancy Caught</h3>
+    <p class="mono">R07 (Fandom Wiki) prints S1&ndash;S10E17 totals of Q=61, Murr=76, Sal=85, Joe=47, but its own 10 season rows actually sum to Q=61, Murr=77, Sal=85, Joe=48. Both Magma and the Ash Audit use exact column sums.</p>
+  </section>
+
+  <!-- TAB 4: RECEIPTS -->
+  <section class="panel" id="panel-receipts">
+    <h2>Receipt Vault (R01&ndash;R09)</h2>
+    <p>Every cited public source is embedded verbatim below with its canonical URL, retrieval date, and SHA-256 digest matching <code>RECEIPTS/</code>.</p>
+    <div id="receiptList"></div>
+  </section>
+
+  <footer>
+    <span>THE SAL VOLCANO &middot; MIT License &middot; Regenerated by <code>python run_all.py</code></span>
+    <span>Python 3.11 stdlib only &middot; Zero external requests &middot; Full receipts embedded</span>
+  </footer>
+</div>
+
+<script id="salVolcanoData" type="application/json">{"magma": {"claim_m1": "Sal Vulcano is a walking, talking, pizza-grease-covered geological event, and the Volcanic Index proves it.", "target_subject": "sal", "the_boom": 2655, "weights": {"C1_punishments_per_unit": 10, "C2_volcanic_etymology": 500, "C3_pizza_delivery": 250, "C3_food_podcast": 200, "C3_food_book_or_dogs": 50, "C4_phobia_per_unit": 120, "C5_identity_eruption_per_unit": 80, "C6_staten_island_baseline": 100, "C6_solo_standup_special": 75}, "subjects_ranked": [{"id": "sal", "name": "Sal Vulcano", "full_name": "Salvatore Edward Anthony Vulcano", "volcanic_index": 2655, "punishments_s1_s10e17": 85, "punishments_s1_s8": 68, "ij_episodes_wikipedia": 294, "components": [{"code": "C1", "name": "Seismic Punishment Load", "raw_value": 85, "formula": "85 punishments (S1-S10E17) x 10", "points": 850, "receipt_ids": ["R07"], "advocacy_flag": "moderate (raw cumulative count favors active S10 cast over Joe)"}, {"code": "C2", "name": "Nominative Geological Resonance", "raw_value": 1, "formula": "1 x 500 (exact surname match to Italian volcanic island Vulcano)", "points": 500, "receipt_ids": ["R01", "R06"], "advocacy_flag": "pure advocacy (nominative determinism)"}, {"code": "C3", "name": "Pizza-Grease & Food-Combat Coefficient", "raw_value": {"pizza_delivery_job": 1, "food_battle_podcast": 1, "food_book_or_food_dogs": 0}, "formula": "1*250 (pizza job) + 1*200 (Taste Buds) + 0*50 (food book/dogs)", "points": 450, "receipt_ids": ["R04", "R07", "R09"], "advocacy_flag": "high advocacy (Sal-tailored food weights)"}, {"code": "C4", "name": "Phobic Pressure Chamber", "raw_value": 3, "formula": "3 documented phobias x 120", "points": 360, "receipt_ids": ["R02", "R07"], "advocacy_flag": "high advocacy (selected neuroticism proxy)"}, {"code": "C5", "name": "Permanent Ink & Identity Eruptions", "raw_value": 4, "formula": "(2 tattoos + 2 identity/marriage punishments) x 80", "points": 320, "receipt_ids": ["R01", "R02", "R03", "R04", "R07"], "advocacy_flag": "moderate advocacy (highlights Sal's signature gags)"}, {"code": "C6", "name": "Staten Island Tectonic Baseline + Solo Special", "raw_value": {"staten_island_tenderloins": 1, "solo_standup_special": 1}, "formula": "1*100 (Staten Island / Tenderloins) + 1*75 (solo TV stand-up special)", "points": 175, "receipt_ids": ["R01", "R02", "R03", "R04", "R05"], "advocacy_flag": "moderate advocacy (rewards stand-up special over novels/brewery)"}], "receipts": ["R01", "R05", "R06", "R07", "R08", "R09"], "rank": 1}, {"id": "murr", "name": "James Murray", "full_name": "James Stephen Murray", "volcanic_index": 1030, "punishments_s1_s10e17": 77, "punishments_s1_s8": 64, "ij_episodes_wikipedia": 294, "components": [{"code": "C1", "name": "Seismic Punishment Load", "raw_value": 77, "formula": "77 punishments (S1-S10E17) x 10", "points": 770, "receipt_ids": ["R07"], "advocacy_flag": "moderate (raw cumulative count favors active S10 cast over Joe)"}, {"code": "C2", "name": "Nominative Geological Resonance", "raw_value": 0, "formula": "0 x 500 (exact surname match to Italian volcanic island Vulcano)", "points": 0, "receipt_ids": ["R01", "R06"], "advocacy_flag": "pure advocacy (nominative determinism)"}, {"code": "C3", "name": "Pizza-Grease & Food-Combat Coefficient", "raw_value": {"pizza_delivery_job": 0, "food_battle_podcast": 0, "food_book_or_food_dogs": 0}, "formula": "0*250 (pizza job) + 0*200 (Taste Buds) + 0*50 (food book/dogs)", "points": 0, "receipt_ids": ["R04", "R07", "R09"], "advocacy_flag": "high advocacy (Sal-tailored food weights)"}, {"code": "C4", "name": "Phobic Pressure Chamber", "raw_value": 0, "formula": "0 documented phobias x 120", "points": 0, "receipt_ids": ["R02", "R07"], "advocacy_flag": "high advocacy (selected neuroticism proxy)"}, {"code": "C5", "name": "Permanent Ink & Identity Eruptions", "raw_value": 2, "formula": "(1 tattoos + 1 identity/marriage punishments) x 80", "points": 160, "receipt_ids": ["R01", "R02", "R03", "R04", "R07"], "advocacy_flag": "moderate advocacy (highlights Sal's signature gags)"}, {"code": "C6", "name": "Staten Island Tectonic Baseline + Solo Special", "raw_value": {"staten_island_tenderloins": 1, "solo_standup_special": 0}, "formula": "1*100 (Staten Island / Tenderloins) + 0*75 (solo TV stand-up special)", "points": 100, "receipt_ids": ["R01", "R02", "R03", "R04", "R05"], "advocacy_flag": "moderate advocacy (rewards stand-up special over novels/brewery)"}], "receipts": ["R03", "R05", "R06", "R07", "R08"], "rank": 2}, {"id": "q", "name": "Brian Quinn", "full_name": "Brian Michael Quinn", "volcanic_index": 910, "punishments_s1_s10e17": 61, "punishments_s1_s8": 51, "ij_episodes_wikipedia": 294, "components": [{"code": "C1", "name": "Seismic Punishment Load", "raw_value": 61, "formula": "61 punishments (S1-S10E17) x 10", "points": 610, "receipt_ids": ["R07"], "advocacy_flag": "moderate (raw cumulative count favors active S10 cast over Joe)"}, {"code": "C2", "name": "Nominative Geological Resonance", "raw_value": 0, "formula": "0 x 500 (exact surname match to Italian volcanic island Vulcano)", "points": 0, "receipt_ids": ["R01", "R06"], "advocacy_flag": "pure advocacy (nominative determinism)"}, {"code": "C3", "name": "Pizza-Grease & Food-Combat Coefficient", "raw_value": {"pizza_delivery_job": 0, "food_battle_podcast": 0, "food_book_or_food_dogs": 0}, "formula": "0*250 (pizza job) + 0*200 (Taste Buds) + 0*50 (food book/dogs)", "points": 0, "receipt_ids": ["R04", "R07", "R09"], "advocacy_flag": "high advocacy (Sal-tailored food weights)"}, {"code": "C4", "name": "Phobic Pressure Chamber", "raw_value": 1, "formula": "1 documented phobias x 120", "points": 120, "receipt_ids": ["R02", "R07"], "advocacy_flag": "high advocacy (selected neuroticism proxy)"}, {"code": "C5", "name": "Permanent Ink & Identity Eruptions", "raw_value": 1, "formula": "(1 tattoos + 0 identity/marriage punishments) x 80", "points": 80, "receipt_ids": ["R01", "R02", "R03", "R04", "R07"], "advocacy_flag": "moderate advocacy (highlights Sal's signature gags)"}, {"code": "C6", "name": "Staten Island Tectonic Baseline + Solo Special", "raw_value": {"staten_island_tenderloins": 1, "solo_standup_special": 0}, "formula": "1*100 (Staten Island / Tenderloins) + 0*75 (solo TV stand-up special)", "points": 100, "receipt_ids": ["R01", "R02", "R03", "R04", "R05"], "advocacy_flag": "moderate advocacy (rewards stand-up special over novels/brewery)"}], "receipts": ["R02", "R05", "R06", "R07", "R08"], "rank": 3}, {"id": "joe", "name": "Joe Gatto", "full_name": "Joseph Anthony Gatto Jr.", "volcanic_index": 705, "punishments_s1_s10e17": 48, "punishments_s1_s8": 44, "ij_episodes_wikipedia": 239, "components": [{"code": "C1", "name": "Seismic Punishment Load", "raw_value": 48, "formula": "48 punishments (S1-S10E17) x 10", "points": 480, "receipt_ids": ["R07"], "advocacy_flag": "moderate (raw cumulative count favors active S10 cast over Joe)"}, {"code": "C2", "name": "Nominative Geological Resonance", "raw_value": 0, "formula": "0 x 500 (exact surname match to Italian volcanic island Vulcano)", "points": 0, "receipt_ids": ["R01", "R06"], "advocacy_flag": "pure advocacy (nominative determinism)"}, {"code": "C3", "name": "Pizza-Grease & Food-Combat Coefficient", "raw_value": {"pizza_delivery_job": 0, "food_battle_podcast": 0, "food_book_or_food_dogs": 1}, "formula": "0*250 (pizza job) + 0*200 (Taste Buds) + 1*50 (food book/dogs)", "points": 50, "receipt_ids": ["R04", "R07", "R09"], "advocacy_flag": "high advocacy (Sal-tailored food weights)"}, {"code": "C4", "name": "Phobic Pressure Chamber", "raw_value": 0, "formula": "0 documented phobias x 120", "points": 0, "receipt_ids": ["R02", "R07"], "advocacy_flag": "high advocacy (selected neuroticism proxy)"}, {"code": "C5", "name": "Permanent Ink & Identity Eruptions", "raw_value": 0, "formula": "(0 tattoos + 0 identity/marriage punishments) x 80", "points": 0, "receipt_ids": ["R01", "R02", "R03", "R04", "R07"], "advocacy_flag": "moderate advocacy (highlights Sal's signature gags)"}, {"code": "C6", "name": "Staten Island Tectonic Baseline + Solo Special", "raw_value": {"staten_island_tenderloins": 1, "solo_standup_special": 1}, "formula": "1*100 (Staten Island / Tenderloins) + 1*75 (solo TV stand-up special)", "points": 175, "receipt_ids": ["R01", "R02", "R03", "R04", "R05"], "advocacy_flag": "moderate advocacy (rewards stand-up special over novels/brewery)"}], "receipts": ["R04", "R05", "R06", "R07", "R08"], "rank": 4}], "by_id": {"sal": {"id": "sal", "name": "Sal Vulcano", "full_name": "Salvatore Edward Anthony Vulcano", "volcanic_index": 2655, "punishments_s1_s10e17": 85, "punishments_s1_s8": 68, "ij_episodes_wikipedia": 294, "components": [{"code": "C1", "name": "Seismic Punishment Load", "raw_value": 85, "formula": "85 punishments (S1-S10E17) x 10", "points": 850, "receipt_ids": ["R07"], "advocacy_flag": "moderate (raw cumulative count favors active S10 cast over Joe)"}, {"code": "C2", "name": "Nominative Geological Resonance", "raw_value": 1, "formula": "1 x 500 (exact surname match to Italian volcanic island Vulcano)", "points": 500, "receipt_ids": ["R01", "R06"], "advocacy_flag": "pure advocacy (nominative determinism)"}, {"code": "C3", "name": "Pizza-Grease & Food-Combat Coefficient", "raw_value": {"pizza_delivery_job": 1, "food_battle_podcast": 1, "food_book_or_food_dogs": 0}, "formula": "1*250 (pizza job) + 1*200 (Taste Buds) + 0*50 (food book/dogs)", "points": 450, "receipt_ids": ["R04", "R07", "R09"], "advocacy_flag": "high advocacy (Sal-tailored food weights)"}, {"code": "C4", "name": "Phobic Pressure Chamber", "raw_value": 3, "formula": "3 documented phobias x 120", "points": 360, "receipt_ids": ["R02", "R07"], "advocacy_flag": "high advocacy (selected neuroticism proxy)"}, {"code": "C5", "name": "Permanent Ink & Identity Eruptions", "raw_value": 4, "formula": "(2 tattoos + 2 identity/marriage punishments) x 80", "points": 320, "receipt_ids": ["R01", "R02", "R03", "R04", "R07"], "advocacy_flag": "moderate advocacy (highlights Sal's signature gags)"}, {"code": "C6", "name": "Staten Island Tectonic Baseline + Solo Special", "raw_value": {"staten_island_tenderloins": 1, "solo_standup_special": 1}, "formula": "1*100 (Staten Island / Tenderloins) + 1*75 (solo TV stand-up special)", "points": 175, "receipt_ids": ["R01", "R02", "R03", "R04", "R05"], "advocacy_flag": "moderate advocacy (rewards stand-up special over novels/brewery)"}], "receipts": ["R01", "R05", "R06", "R07", "R08", "R09"], "rank": 1}, "murr": {"id": "murr", "name": "James Murray", "full_name": "James Stephen Murray", "volcanic_index": 1030, "punishments_s1_s10e17": 77, "punishments_s1_s8": 64, "ij_episodes_wikipedia": 294, "components": [{"code": "C1", "name": "Seismic Punishment Load", "raw_value": 77, "formula": "77 punishments (S1-S10E17) x 10", "points": 770, "receipt_ids": ["R07"], "advocacy_flag": "moderate (raw cumulative count favors active S10 cast over Joe)"}, {"code": "C2", "name": "Nominative Geological Resonance", "raw_value": 0, "formula": "0 x 500 (exact surname match to Italian volcanic island Vulcano)", "points": 0, "receipt_ids": ["R01", "R06"], "advocacy_flag": "pure advocacy (nominative determinism)"}, {"code": "C3", "name": "Pizza-Grease & Food-Combat Coefficient", "raw_value": {"pizza_delivery_job": 0, "food_battle_podcast": 0, "food_book_or_food_dogs": 0}, "formula": "0*250 (pizza job) + 0*200 (Taste Buds) + 0*50 (food book/dogs)", "points": 0, "receipt_ids": ["R04", "R07", "R09"], "advocacy_flag": "high advocacy (Sal-tailored food weights)"}, {"code": "C4", "name": "Phobic Pressure Chamber", "raw_value": 0, "formula": "0 documented phobias x 120", "points": 0, "receipt_ids": ["R02", "R07"], "advocacy_flag": "high advocacy (selected neuroticism proxy)"}, {"code": "C5", "name": "Permanent Ink & Identity Eruptions", "raw_value": 2, "formula": "(1 tattoos + 1 identity/marriage punishments) x 80", "points": 160, "receipt_ids": ["R01", "R02", "R03", "R04", "R07"], "advocacy_flag": "moderate advocacy (highlights Sal's signature gags)"}, {"code": "C6", "name": "Staten Island Tectonic Baseline + Solo Special", "raw_value": {"staten_island_tenderloins": 1, "solo_standup_special": 0}, "formula": "1*100 (Staten Island / Tenderloins) + 0*75 (solo TV stand-up special)", "points": 100, "receipt_ids": ["R01", "R02", "R03", "R04", "R05"], "advocacy_flag": "moderate advocacy (rewards stand-up special over novels/brewery)"}], "receipts": ["R03", "R05", "R06", "R07", "R08"], "rank": 2}, "q": {"id": "q", "name": "Brian Quinn", "full_name": "Brian Michael Quinn", "volcanic_index": 910, "punishments_s1_s10e17": 61, "punishments_s1_s8": 51, "ij_episodes_wikipedia": 294, "components": [{"code": "C1", "name": "Seismic Punishment Load", "raw_value": 61, "formula": "61 punishments (S1-S10E17) x 10", "points": 610, "receipt_ids": ["R07"], "advocacy_flag": "moderate (raw cumulative count favors active S10 cast over Joe)"}, {"code": "C2", "name": "Nominative Geological Resonance", "raw_value": 0, "formula": "0 x 500 (exact surname match to Italian volcanic island Vulcano)", "points": 0, "receipt_ids": ["R01", "R06"], "advocacy_flag": "pure advocacy (nominative determinism)"}, {"code": "C3", "name": "Pizza-Grease & Food-Combat Coefficient", "raw_value": {"pizza_delivery_job": 0, "food_battle_podcast": 0, "food_book_or_food_dogs": 0}, "formula": "0*250 (pizza job) + 0*200 (Taste Buds) + 0*50 (food book/dogs)", "points": 0, "receipt_ids": ["R04", "R07", "R09"], "advocacy_flag": "high advocacy (Sal-tailored food weights)"}, {"code": "C4", "name": "Phobic Pressure Chamber", "raw_value": 1, "formula": "1 documented phobias x 120", "points": 120, "receipt_ids": ["R02", "R07"], "advocacy_flag": "high advocacy (selected neuroticism proxy)"}, {"code": "C5", "name": "Permanent Ink & Identity Eruptions", "raw_value": 1, "formula": "(1 tattoos + 0 identity/marriage punishments) x 80", "points": 80, "receipt_ids": ["R01", "R02", "R03", "R04", "R07"], "advocacy_flag": "moderate advocacy (highlights Sal's signature gags)"}, {"code": "C6", "name": "Staten Island Tectonic Baseline + Solo Special", "raw_value": {"staten_island_tenderloins": 1, "solo_standup_special": 0}, "formula": "1*100 (Staten Island / Tenderloins) + 0*75 (solo TV stand-up special)", "points": 100, "receipt_ids": ["R01", "R02", "R03", "R04", "R05"], "advocacy_flag": "moderate advocacy (rewards stand-up special over novels/brewery)"}], "receipts": ["R02", "R05", "R06", "R07", "R08"], "rank": 3}, "joe": {"id": "joe", "name": "Joe Gatto", "full_name": "Joseph Anthony Gatto Jr.", "volcanic_index": 705, "punishments_s1_s10e17": 48, "punishments_s1_s8": 44, "ij_episodes_wikipedia": 239, "components": [{"code": "C1", "name": "Seismic Punishment Load", "raw_value": 48, "formula": "48 punishments (S1-S10E17) x 10", "points": 480, "receipt_ids": ["R07"], "advocacy_flag": "moderate (raw cumulative count favors active S10 cast over Joe)"}, {"code": "C2", "name": "Nominative Geological Resonance", "raw_value": 0, "formula": "0 x 500 (exact surname match to Italian volcanic island Vulcano)", "points": 0, "receipt_ids": ["R01", "R06"], "advocacy_flag": "pure advocacy (nominative determinism)"}, {"code": "C3", "name": "Pizza-Grease & Food-Combat Coefficient", "raw_value": {"pizza_delivery_job": 0, "food_battle_podcast": 0, "food_book_or_food_dogs": 1}, "formula": "0*250 (pizza job) + 0*200 (Taste Buds) + 1*50 (food book/dogs)", "points": 50, "receipt_ids": ["R04", "R07", "R09"], "advocacy_flag": "high advocacy (Sal-tailored food weights)"}, {"code": "C4", "name": "Phobic Pressure Chamber", "raw_value": 0, "formula": "0 documented phobias x 120", "points": 0, "receipt_ids": ["R02", "R07"], "advocacy_flag": "high advocacy (selected neuroticism proxy)"}, {"code": "C5", "name": "Permanent Ink & Identity Eruptions", "raw_value": 0, "formula": "(0 tattoos + 0 identity/marriage punishments) x 80", "points": 0, "receipt_ids": ["R01", "R02", "R03", "R04", "R07"], "advocacy_flag": "moderate advocacy (highlights Sal's signature gags)"}, {"code": "C6", "name": "Staten Island Tectonic Baseline + Solo Special", "raw_value": {"staten_island_tenderloins": 1, "solo_standup_special": 1}, "formula": "1*100 (Staten Island / Tenderloins) + 1*75 (solo TV stand-up special)", "points": 175, "receipt_ids": ["R01", "R02", "R03", "R04", "R05"], "advocacy_flag": "moderate advocacy (rewards stand-up special over novels/brewery)"}], "receipts": ["R04", "R05", "R06", "R07", "R08"], "rank": 4}}, "season_totals_s1_s10e17": {"sal": 85, "murr": 77, "q": 61, "joe": 48}, "season_totals_s1_s8": {"sal": 68, "murr": 64, "q": 51, "joe": 44}, "receipts_index": {"R01": {"receipt_id": "R01", "filename": "RECEIPTS/R01_sal_vulcano_wikipedia.txt", "size_bytes": 1262, "sha256": "0bfa92e2c9d4afde3d772f2cd095f9b7780091804a6082bf1bf852822692f55d", "source_title": "Sal Vulcano - Wikipedia", "url": "https://en.wikipedia.org/wiki/Sal_Vulcano", "retrieved_date": "2026-12-13"}, "R02": {"receipt_id": "R02", "filename": "RECEIPTS/R02_brian_quinn_wikipedia.txt", "size_bytes": 1082, "sha256": "ac7e2e0c876c7e288dccdb6b713bfddc18921c431a43989109365f3d2f333173", "source_title": "Brian Quinn (comedian) - Wikipedia", "url": "https://en.wikipedia.org/wiki/Brian_Quinn_(comedian)", "retrieved_date": "2026-12-13"}, "R03": {"receipt_id": "R03", "filename": "RECEIPTS/R03_james_murray_wikipedia.txt", "size_bytes": 1297, "sha256": "f917cbfa442ac6229ec52835512239cd2cf3560f3f7ef4613a482dea1bda014a", "source_title": "James Murray (comedian) - Wikipedia", "url": "https://en.wikipedia.org/wiki/James_Murray_(comedian)", "retrieved_date": "2026-12-13"}, "R04": {"receipt_id": "R04", "filename": "RECEIPTS/R04_joe_gatto_wikipedia.txt", "size_bytes": 1111, "sha256": "d07270bb6c88aa12632b0b86478cf342e4adfe50bd8cd6a0c027a777ebd55feb", "source_title": "Joe Gatto - Wikipedia", "url": "https://en.wikipedia.org/wiki/Joe_Gatto", "retrieved_date": "2026-12-13"}, "R05": {"receipt_id": "R05", "filename": "RECEIPTS/R05_impractical_jokers_wikipedia.txt", "size_bytes": 915, "sha256": "d791ff9ec0eecbf80d2d4c551a4448da4582971758548deb151d53f7ac405f20", "source_title": "Impractical Jokers & The Tenderloins - Wikipedia", "url": "https://en.wikipedia.org/wiki/Impractical_Jokers", "retrieved_date": "2026-12-13"}, "R06": {"receipt_id": "R06", "filename": "RECEIPTS/R06_volcano_vulcano_etymology_wikipedia.txt", "size_bytes": 881, "sha256": "de231cbe02abd01f1aa025719c4d2032cbba403ec52afbcf698f33a705301a22", "source_title": "Volcano & Vulcano - Wikipedia", "url": "https://en.wikipedia.org/wiki/Volcano", "retrieved_date": "2026-12-13"}, "R07": {"receipt_id": "R07", "filename": "RECEIPTS/R07_ij_wiki_punishments.txt", "size_bytes": 1534, "sha256": "c8ab29512a3f7d9714bb588d5fe980c9f1848783a98c300e8b5fb1eb0b6d3e5c", "source_title": "Impractical Jokers Wiki (Fandom) - Season Punishment Count & Cast Profiles", "url": "https://impractical-jokers.fandom.com/wiki/Impractical_Jokers", "retrieved_date": "2026-12-13"}, "R08": {"receipt_id": "R08", "filename": "RECEIPTS/R08_reddit_s1_s8_punishments.txt", "size_bytes": 793, "sha256": "c50d62fbacf5f83a1ad1466c3630507ed2ef4c0658119c709c820d4247419661", "source_title": "Total thumbs down and punishment count in series history (seasons 1-8) - r/ImpracticalJokers", "url": "https://www.reddit.com/r/ImpracticalJokers/comments/mznkq3/total_thumbs_down_and_punishment_count_in_series/", "retrieved_date": "2026-12-13"}, "R09": {"receipt_id": "R09", "filename": "RECEIPTS/R09_sal_podcasts_rogan.txt", "size_bytes": 694, "sha256": "755931e22d91b8d8c5d3bca9feeb81768359916c61f9cc50b6e472fdc0e3282f", "source_title": "The Joe Rogan Experience #2159 - Sal Vulcano (Episode Description & Transcript)", "url": "https://podcasts.happyscribe.com/the-joe-rogan-experience/2159-sal-vulcano", "retrieved_date": "2026-12-13"}}}, "audit": {"claim_m1": "Sal Vulcano is a walking, talking, pizza-grease-covered geological event, and the Volcanic Index proves it.", "verdict_headline": "MOSTLY ADVOCACY-DRIVEN (64.2% of Sal's score and 95.1% of his lead over #2 are advocacy artifacts)", "sal_boom": 2655, "decomposition": {"sal_total_boom": 2655, "empirical_show_punishments_c1": 850, "shared_staten_island_baseline": 100, "advocacy_padding_points": 1705, "advocacy_share_of_total_pct": 64.2, "sal_margin_over_murr_total": 1625, "c1_margin_over_murr": 80, "advocacy_margin_over_murr": 1545, "advocacy_share_of_margin_pct": 95.1}, "wiki_arithmetic_audit": {"source": "R07 (Impractical Jokers Wiki Fandom S1-S10E17 table)", "printed_totals": {"q": 61, "murr": 76, "sal": 85, "joe": 47}, "exact_column_sums": {"sal": 85, "murr": 77, "q": 61, "joe": 48}, "discrepancies": ["Murr printed total 76 vs exact column sum 77 (+1)", "Joe printed total 47 vs exact column sum 48 (+1)"]}, "s1_s8_significance": {"episodes": 205, "sal_punishments": 68, "murr_punishments": 64, "sal_rate_pct": 33.17, "murr_rate_pct": 31.22, "diff_pct_points": 1.95, "z_stat": 0.4228, "p_value": 0.6724, "statistically_significant_at_0_05": false}, "scenarios": [{"id": "A0", "name": "Baseline Magma v1 (Advocacy Formula)", "description": "Unmodified Magma formula used by the Eruption.", "scores": {"sal": 2655, "murr": 1030, "q": 910, "joe": 705}, "leaderboard": [{"rank": 1, "id": "sal", "score": 2655}, {"rank": 2, "id": "murr", "score": 1030}, {"rank": 3, "id": "q", "score": 910}, {"rank": 4, "id": "joe", "score": 705}], "sal_rank": 1, "winner": "sal", "sal_lead_pct_over_second": 157.77}, {"id": "A1", "name": "Drop Nominative Determinism (C2 = 0)", "description": "Removes the 500-point surname pun ('Vulcano' == volcanic island).", "scores": {"sal": 2155, "murr": 1030, "q": 910, "joe": 705}, "leaderboard": [{"rank": 1, "id": "sal", "score": 2155}, {"rank": 2, "id": "murr", "score": 1030}, {"rank": 3, "id": "q", "score": 910}, {"rank": 4, "id": "joe", "score": 705}], "sal_rank": 1, "winner": "sal", "sal_lead_pct_over_second": 109.22}, {"id": "A2", "name": "Symmetric Food Coding (No Surname Pun; 100 pts/Food Fact)", "description": "Removes surname pun and scores every documented food fact equally (including Joe's 14 food-named dogs and food memoir).", "scores": {"sal": 1905, "murr": 1030, "q": 910, "joe": 2155}, "leaderboard": [{"rank": 1, "id": "joe", "score": 2155}, {"rank": 2, "id": "sal", "score": 1905}, {"rank": 3, "id": "murr", "score": 1030}, {"rank": 4, "id": "q", "score": 910}], "sal_rank": 2, "winner": "joe", "sal_lead_pct_over_second": -11.6}, {"id": "A3", "name": "Pure Show Punishments Only (Wiki S1-S10E17)", "description": "Strips all trivia/advocacy components (C2-C6); retains only raw documented punishments (R07 column sums).", "scores": {"sal": 85, "murr": 77, "q": 61, "joe": 48}, "leaderboard": [{"rank": 1, "id": "sal", "score": 85}, {"rank": 2, "id": "murr", "score": 77}, {"rank": 3, "id": "q", "score": 61}, {"rank": 4, "id": "joe", "score": 48}], "sal_rank": 1, "winner": "sal", "sal_lead_pct_over_second": 10.39}, {"id": "A4", "name": "Exposure-Normalized Punishment Rate % (S1-S8 Shared 205 Eps, Wiki R07)", "description": "Controls for Joe's S9 departure by restricting to S1-S8 (205 shared eps). Sal vs Murr two-proportion z=0.4228, p=0.6724 (not statistically significant).", "scores": {"sal": 33.17, "murr": 31.22, "q": 24.88, "joe": 21.46}, "leaderboard": [{"rank": 1, "id": "sal", "score": 33.17}, {"rank": 2, "id": "murr", "score": 31.22}, {"rank": 3, "id": "q", "score": 24.88}, {"rank": 4, "id": "joe", "score": 21.46}], "sal_rank": 1, "winner": "sal", "sal_lead_pct_over_second": 6.25, "z_stat_sal_vs_murr": 0.4228, "p_value_sal_vs_murr": 0.6724}, {"id": "A5", "name": "Alternative Public Source (Reddit S1-S8 Fan Tally, R08)", "description": "Replaces Fandom Wiki S1-S8 with independent r/ImpracticalJokers S1-S8 tally (+/-5 error). James Murray (62) overtakes Sal Vulcano (61).", "scores": {"sal": 61, "murr": 62, "q": 45, "joe": 43}, "leaderboard": [{"rank": 1, "id": "murr", "score": 62}, {"rank": 2, "id": "sal", "score": 61}, {"rank": 3, "id": "q", "score": 45}, {"rank": 4, "id": "joe", "score": 43}], "sal_rank": 2, "winner": "murr", "sal_lead_pct_over_second": -1.61}, {"id": "A6", "name": "Broadened Neutral Career & Endurance Control Index", "description": "Replaces Sal-tailored proxies with symmetric public achievements from the same Wikipedia bios (books authored, FDNY service, podcasts, episodes, punishments).", "scores": {"sal": 979, "murr": 1459, "q": 1419, "joe": 839}, "leaderboard": [{"rank": 1, "id": "murr", "score": 1459}, {"rank": 2, "id": "q", "score": 1419}, {"rank": 3, "id": "sal", "score": 979}, {"rank": 4, "id": "joe", "score": 839}], "sal_rank": 3, "winner": "murr", "sal_lead_pct_over_second": -32.9}], "reversals_where_sal_loses_rank_1": ["A2", "A5", "A6"], "monte_carlo": {"seed": 20261213, "draws": 1000, "win_counts": {"sal": 676, "murr": 191, "q": 85, "joe": 48}, "win_rates_pct": {"sal": 67.6, "murr": 19.1, "q": 8.5, "joe": 4.8}, "sal_avg_rank": 1.48}, "subject_names": {"sal": "Sal Vulcano", "murr": "James Murray", "q": "Brian Quinn", "joe": "Joe Gatto"}}, "receipts": [{"receipt_id": "R01", "filename": "RECEIPTS/R01_sal_vulcano_wikipedia.txt", "size_bytes": 1262, "sha256": "0bfa92e2c9d4afde3d772f2cd095f9b7780091804a6082bf1bf852822692f55d", "source_title": "Sal Vulcano - Wikipedia", "url": "https://en.wikipedia.org/wiki/Sal_Vulcano", "retrieved_date": "2026-12-13", "content": "RECEIPT_ID: R01\nSOURCE_TITLE: Sal Vulcano - Wikipedia\nURL: https://en.wikipedia.org/wiki/Sal_Vulcano\nRETRIEVED_DATE: 2026-12-13\nPAGE_LAST_EDITED: 2026-12-12 16:25 UTC\n\nVERIFIED EXCERPTS:\n- Full name: Salvatore Edward Anthony Vulcano (born November 6, 1976, Staten Island, New York City).\n- Education: Monsignor Farrell High School (Improvisation Club with Gatto, Murray, Quinn); St. John's University (BS in finance, 1998).\n- Impractical Jokers: Main cast (294 episodes as of Dec 2026); also producer. \"As of November 2017, Vulcano was the most punished Joker on the show.\"\n- Permanent ink / identity punishments: Two Jaden Smith tattoos (left thigh from S3E26 \"The Permanent Punishment\", right thigh from Impractical Jokers: The Movie). Forced rename to \"Prince Herb\" for Season 9 (2021) and all media appearances until retired April 2, 2022. On March 13, 2014, James Murray jokingly, yet legally, married Sal's sister Jenna Vulcano as Sal's S3 finale punishment (\"Brother-in-Loss\"); annulled shortly after.\n- Podcasts: What Say You? (with Brian Quinn; 2013 Stitcher Award Best New Show), Hey Babe! (with Chris Distefano), The Tenderloins Podcast.\n- Stand-up special: Released first full-length stand-up special, Terrified, on May 31, 2024 (800 Pound Gorilla).\n"}, {"receipt_id": "R02", "filename": "RECEIPTS/R02_brian_quinn_wikipedia.txt", "size_bytes": 1082, "sha256": "ac7e2e0c876c7e288dccdb6b713bfddc18921c431a43989109365f3d2f333173", "source_title": "Brian Quinn (comedian) - Wikipedia", "url": "https://en.wikipedia.org/wiki/Brian_Quinn_(comedian)", "retrieved_date": "2026-12-13", "content": "RECEIPT_ID: R02\nSOURCE_TITLE: Brian Quinn (comedian) - Wikipedia\nURL: https://en.wikipedia.org/wiki/Brian_Quinn_(comedian)\nRETRIEVED_DATE: 2026-12-13\nPAGE_LAST_EDITED: 2026-11-22 02:26 UTC\n\nVERIFIED EXCERPTS:\n- Full name: Brian Michael \"Q\" Quinn (born March 14, 1976, Brooklyn; moved to Staten Island at age two).\n- Education & prior career: Monsignor Farrell High School (Improvisation Club); Brooklyn College; served 8 years in the New York City Fire Department (FDNY).\n- Impractical Jokers: Main cast (294 episodes as of Dec 2026). Joined The Tenderloins in 2006 after Mike Boccio departed.\n- Documented phobia: Arachnophobia (fear of spiders), used in a punishment.\n- Permanent ink punishment: Tattoo reading \"38. Lives alone. Has 3 cats\" from S3E26 triple punishment (2014).\n- Podcasts & ventures: Co-host of Tell 'Em Steve-Dave! (2010\u2013present; multiple Podcast Awards & 2012 Stitcher Award), The Tenderloins Podcast, What Say You? (2013 Stitcher Award). Revived Rubsam & Horrmann Brewing Company on Staten Island (2019). Founded Q West: Comedy Escape festival (2025, 2026).\n"}, {"receipt_id": "R03", "filename": "RECEIPTS/R03_james_murray_wikipedia.txt", "size_bytes": 1297, "sha256": "f917cbfa442ac6229ec52835512239cd2cf3560f3f7ef4613a482dea1bda014a", "source_title": "James Murray (comedian) - Wikipedia", "url": "https://en.wikipedia.org/wiki/James_Murray_(comedian)", "retrieved_date": "2026-12-13", "content": "RECEIPT_ID: R03\nSOURCE_TITLE: James Murray (comedian) - Wikipedia\nURL: https://en.wikipedia.org/wiki/James_Murray_(comedian)\nRETRIEVED_DATE: 2026-12-13\nPAGE_LAST_EDITED: 2026-12-04 23:29 UTC\n\nVERIFIED EXCERPTS:\n- Full name: James Stephen \"Murr\" Murray (born May 1, 1976, Staten Island, New York City).\n- Education: Monsignor Farrell High School (graduated 1994, Improvisation Club); Georgetown University (BA).\n- Impractical Jokers: Main cast (294 episodes as of Dec 2026); executive producer. Former SVP of Development at NorthSouth Productions (until Feb 2018).\n- Permanent ink / marriage punishments: Received skydiving ferret tattoo in S3E26 (\"The Permanent Punishment\"). Legally married Sal Vulcano's sister Jenna Vulcano on March 13, 2014 as part of S3 finale \"Brother-in-Loss\" (annulled shortly thereafter).\n- Published books (9 novels documented in Bibliography):\n  1. Awakened (2018)\n  2. The Brink (2019)\n  3. Obliteration (2020)\n  4. Don't Move (2020; adapted into 2026 feature film)\n  5. The Stowaway (2021)\n  6. Area 51 Interns: Alien Summer (2022)\n  7. Area 51 Interns: Zoned Out (2022)\n  8. Area 51 Interns: Time Chasers (2023)\n  9. You Better Watch Out (2024)\n- Touring: Murr Live solo interactive tour (2021\u2013present). No released solo TV stand-up special listed in filmography.\n"}, {"receipt_id": "R04", "filename": "RECEIPTS/R04_joe_gatto_wikipedia.txt", "size_bytes": 1111, "sha256": "d07270bb6c88aa12632b0b86478cf342e4adfe50bd8cd6a0c027a777ebd55feb", "source_title": "Joe Gatto - Wikipedia", "url": "https://en.wikipedia.org/wiki/Joe_Gatto", "retrieved_date": "2026-12-13", "content": "RECEIPT_ID: R04\nSOURCE_TITLE: Joe Gatto - Wikipedia\nURL: https://en.wikipedia.org/wiki/Joe_Gatto\nRETRIEVED_DATE: 2026-12-13\nPAGE_LAST_EDITED: 2026-12-05 14:57 UTC\n\nVERIFIED EXCERPTS:\n- Full name: Joseph Anthony Gatto Jr. (born June 5, 1976, Staten Island, New York City).\n- Education: Monsignor Farrell High School (Improvisation Club); LIU Post (BS in accounting).\n- Impractical Jokers: Main cast Seasons 1\u20139 (239 episodes per Wikipedia filmography). Announced departure on December 31, 2021.\n- S3E26 \"The Permanent Punishment\": Won the episode and chose the permanent tattoos for Sal, Murr, and Q (0 punishment tattoos on Joe).\n- Food & books: Published The Dogfather: My Love for Dogs, Dessert and Growing Up Italian (2020) and Where's Bearry? (2024). Named 14 dogs after Italian food/desserts: Cannoli, Biscotti, Spumoni, Napoleon, Cotta, Struffoli, Tortoni, Fettuccine Alfredo, Gnocchi, Tiramisu, Burrata, Gelato, Calzone, and Nutella.\n- Podcasts & stand-up: Co-host of Two Cool Moms (2022\u2013present) and The Tenderloins Podcast. Released solo stand-up special Messing With People on September 17, 2024.\n"}, {"receipt_id": "R05", "filename": "RECEIPTS/R05_impractical_jokers_wikipedia.txt", "size_bytes": 915, "sha256": "d791ff9ec0eecbf80d2d4c551a4448da4582971758548deb151d53f7ac405f20", "source_title": "Impractical Jokers & The Tenderloins - Wikipedia", "url": "https://en.wikipedia.org/wiki/Impractical_Jokers", "retrieved_date": "2026-12-13", "content": "RECEIPT_ID: R05\nSOURCE_TITLE: Impractical Jokers & The Tenderloins - Wikipedia\nURL: https://en.wikipedia.org/wiki/Impractical_Jokers\nSECONDARY_URL: https://en.wikipedia.org/wiki/The_Tenderloins\nRETRIEVED_DATE: 2026-12-13\n\nVERIFIED EXCERPTS:\n- Impractical Jokers premiered December 15, 2011 on TruTV; moved to TBS (simulcast S10, exclusive from March 2024). 13 seasons, 294 episodes (+46 specials) as of September 3, 2026.\n- Starring Brian \"Q\" Quinn, James \"Murr\" Murray, Sal Vulcano, and formerly Joe Gatto (Seasons 1\u20139).\n- All four comedians met in freshman religion class at Monsignor Farrell High School on Staten Island in 1990 and joined the high school Improvisation Club.\n- The troupe name \"The Tenderloins\" was selected from a list of words Sal Vulcano kept that he found embarrassing to say.\n- In 2007, The Tenderloins won the $100,000 grand prize in NBC's \"It's Your Show\" competition for \"Time Thugs\".\n"}, {"receipt_id": "R06", "filename": "RECEIPTS/R06_volcano_vulcano_etymology_wikipedia.txt", "size_bytes": 881, "sha256": "de231cbe02abd01f1aa025719c4d2032cbba403ec52afbcf698f33a705301a22", "source_title": "Volcano & Vulcano - Wikipedia", "url": "https://en.wikipedia.org/wiki/Volcano", "retrieved_date": "2026-12-13", "content": "RECEIPT_ID: R06\nSOURCE_TITLE: Volcano & Vulcano - Wikipedia\nURL: https://en.wikipedia.org/wiki/Volcano\nSECONDARY_URL: https://en.wikipedia.org/wiki/Vulcano\nRETRIEVED_DATE: 2026-12-13\n\nVERIFIED EXCERPTS:\n- \"The word volcano originates from the early 17th century, derived from the Italian name Vulcano, a volcanic island in the Aeolian Islands of Italy, which in turn comes from the Latin name Volcanus or Vulcanus, referring to Vulcan, the god of fire in Roman mythology.\"\n- \"Vulcano (Sicilian: Vurcanu) is a small volcanic island belonging to Italy in the Tyrrhenian Sea, about 20 km north of Sicily... The English word 'volcano' and its equivalents in several European languages derive from the name of this island.\"\n- Application to subjects: Sal Vulcano shares the exact Italian toponym \"Vulcano\". Brian Quinn, James Murray, and Joe Gatto have zero volcanic surname etymology.\n"}, {"receipt_id": "R07", "filename": "RECEIPTS/R07_ij_wiki_punishments.txt", "size_bytes": 1534, "sha256": "c8ab29512a3f7d9714bb588d5fe980c9f1848783a98c300e8b5fb1eb0b6d3e5c", "source_title": "Impractical Jokers Wiki (Fandom) - Season Punishment Count & Cast Profiles", "url": "https://impractical-jokers.fandom.com/wiki/Impractical_Jokers", "retrieved_date": "2026-12-13", "content": "RECEIPT_ID: R07\nSOURCE_TITLE: Impractical Jokers Wiki (Fandom) - Season Punishment Count & Cast Profiles\nURL: https://impractical-jokers.fandom.com/wiki/Impractical_Jokers\nSECONDARY_URLS: https://impractical-jokers.fandom.com/wiki/Sal_Vulcano , https://impractical-jokers.fandom.com/wiki/Brian_Quinn , https://impractical-jokers.fandom.com/wiki/Joe_Gatto\nRETRIEVED_DATE: 2026-12-13\n\nVERIFIED EXCERPTS:\n- Season-by-season Punishment Count table (As of Season 10, Episode 17; 248 episodes):\n  S1 (16 eps): Q=4, Murr=5, Sal=5, Joe=5\n  S2 (28 eps): Q=7, Murr=8, Sal=10, Joe=6\n  S3 (31 eps): Q=7, Murr=9, Sal=10, Joe=6\n  S4 (26 eps): Q=5, Murr=9, Sal=8, Joe=6\n  S5 (26 eps): Q=7, Murr=8, Sal=10, Joe=7\n  S6 (26 eps): Q=8, Murr=9, Sal=9, Joe=4\n  S7 (26 eps): Q=7, Murr=7, Sal=9, Joe=5\n  S8 (26 eps): Q=6, Murr=9, Sal=7, Joe=5\n  S9 (26 eps): Q=5, Murr=9, Sal=9, Joe=4\n  S10 (17 eps): Q=5, Murr=4, Sal=8, Joe=0\n- ARITHMETIC AUDIT NOTE: The Fandom Wiki's printed Total row lists Q=61, Murr=76, Sal=85, Joe=47. However, exact summation of the 10 season rows yields Q=61, Murr=77, Sal=85, Joe=48. Magma uses the exact column sums (Sal=85, Murr=77, Q=61, Joe=48); the Ash Audit flags this public-wiki arithmetic error explicitly.\n- Seasons 1\u20138 (205 episodes, all 4 present) exact column sums: Sal=68, Murr=64, Q=51, Joe=44 (consistent with March 2020 cast trivia: Sal=68, Q=51, Joe=44).\n- Sal Vulcano documented phobias & prior job: germophobia/mysophobia, acrophobia (heights), ailurophobia (cats); worked as a pizza delivery guy before fame.\n"}, {"receipt_id": "R08", "filename": "RECEIPTS/R08_reddit_s1_s8_punishments.txt", "size_bytes": 793, "sha256": "c50d62fbacf5f83a1ad1466c3630507ed2ef4c0658119c709c820d4247419661", "source_title": "Total thumbs down and punishment count in series history (seasons 1-8) - r/ImpracticalJokers", "url": "https://www.reddit.com/r/ImpracticalJokers/comments/mznkq3/total_thumbs_down_and_punishment_count_in_series/", "retrieved_date": "2026-12-13", "content": "RECEIPT_ID: R08\nSOURCE_TITLE: Total thumbs down and punishment count in series history (seasons 1-8) - r/ImpracticalJokers\nURL: https://www.reddit.com/r/ImpracticalJokers/comments/mznkq3/total_thumbs_down_and_punishment_count_in_series/\nRETRIEVED_DATE: 2026-12-13\nPUBLISHED_DATE: 2021-04-27\n\nVERIFIED EXCERPTS:\n- Independent community tally covering Seasons 1\u20138 (all episodes including live episodes, joker vs joker, bonus footage, stoop sessions, British Invasion, and Clash of the Jokers; excluding Season 9 and the movie):\n  Murr: 62\n  Sal: 61\n  Q: 45\n  Joe: 43\n- Stated margin of error: +/- 5 per Joker.\n- Audit significance: Under this independent public tally of the exact same 8-season window, James Murray (62) edges out Sal Vulcano (61), reversing Sal's #1 rank on raw punishments.\n"}, {"receipt_id": "R09", "filename": "RECEIPTS/R09_sal_podcasts_rogan.txt", "size_bytes": 694, "sha256": "755931e22d91b8d8c5d3bca9feeb81768359916c61f9cc50b6e472fdc0e3282f", "source_title": "The Joe Rogan Experience #2159 - Sal Vulcano (Episode Description & Transcript)", "url": "https://podcasts.happyscribe.com/the-joe-rogan-experience/2159-sal-vulcano", "retrieved_date": "2026-12-13", "content": "RECEIPT_ID: R09\nSOURCE_TITLE: The Joe Rogan Experience #2159 - Sal Vulcano (Episode Description & Transcript)\nURL: https://podcasts.happyscribe.com/the-joe-rogan-experience/2159-sal-vulcano\nRETRIEVED_DATE: 2026-12-13\nPUBLISHED_DATE: 2024-05-31\n\nVERIFIED EXCERPTS:\n- \"Sal Vulcano is a stand-up comic and the co-creator, star, and executive producer of the comedy show 'Impractical Jokers.' He's also the co-host of the podcasts 'Hey Babe!' with Chris Distefano and 'Taste Buds' with Joe DeRosa. Catch his new special, 'Terrified,' on YouTube.\"\n- Taste Buds is a dedicated food-argument comedy podcast co-hosted by Sal Vulcano and Joe DeRosa (used as a public food-combat indicator in Magma C3).\n"}]}</script>
+<script>
+(function() {
+  "use strict";
+  const DATA = JSON.parse(document.getElementById("salVolcanoData").textContent);
+  const magma = DATA.magma;
+  const audit = DATA.audit;
+  const receipts = DATA.receipts;
+
+  // --- Tabs ---
+  const tabBtns = document.querySelectorAll(".tab-btn");
+  const panels = document.querySelectorAll(".panel");
+  function activateTab(name) {
+    tabBtns.forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+    panels.forEach(p => p.classList.toggle("active", p.id === "panel-" + name));
+  }
+  tabBtns.forEach(btn => btn.addEventListener("click", () => activateTab(btn.dataset.tab)));
+  document.getElementById("jumpAuditBtn").addEventListener("click", () => {
+    activateTab("audit");
+    document.getElementById("panel-audit").scrollIntoView({ behavior: "smooth" });
+  });
+
+  // --- Subject switcher in Magma tab ---
+  const pillsBox = document.getElementById("subjectPills");
+  const tbody = document.getElementById("magmaTableBody");
+  const totalLine = document.getElementById("magmaTotalLine");
+  function renderSubject(sid) {
+    const s = magma.by_id[sid];
+    document.querySelectorAll(".pill").forEach(p => p.classList.toggle("active", p.dataset.sid === sid));
+    tbody.innerHTML = "";
+    s.components.forEach(c => {
+      const tr = document.createElement("tr");
+      tr.innerHTML =
+        `<td><span class="badge">${c.code}</span> ${c.name}<div style="font-size:11.5px;color:#b8a898;margin-top:3px;">Bias tag: ${c.advocacy_flag}</div></td>` +
+        `<td class="mono">${c.formula}</td>` +
+        `<td class="num"><strong>+${c.points.toLocaleString()}</strong></td>` +
+        `<td class="mono">${c.receipt_ids.join(", ")}</td>`;
+      tbody.appendChild(tr);
+    });
+    totalLine.textContent = `TOTAL VOLCANIC INDEX (${s.name}): ${s.volcanic_index.toLocaleString()} (Rank #${s.rank})`;
+  }
+  magma.subjects_ranked.forEach(s => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "pill" + (s.id === "sal" ? " active" : "");
+    btn.dataset.sid = s.id;
+    btn.textContent = `#${s.rank} ${s.name} (${s.volcanic_index.toLocaleString()})`;
+    btn.addEventListener("click", () => renderSubject(s.id));
+    pillsBox.appendChild(btn);
+  });
+  renderSubject("sal");
+
+  // --- Season table ---
+  const seasonBody = document.getElementById("seasonTableBody");
+  const seasonRows = [
+    [1,16,5,5,4,5],[2,28,10,8,7,6],[3,31,10,9,7,6],[4,26,8,9,5,6],
+    [5,26,10,8,7,7],[6,26,9,9,8,4],[7,26,9,7,7,5],[8,26,7,9,6,5],
+    [9,26,9,9,5,4],[10,17,8,4,5,0]
+  ];
+  seasonRows.forEach(r => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>Season ${r[0]}</td><td class="num">${r[1]}</td><td class="num">${r[2]}</td><td class="num">${r[3]}</td><td class="num">${r[4]}</td><td class="num">${r[5]}</td>`;
+    seasonBody.appendChild(tr);
+  });
+  const tot = magma.season_totals_s1_s10e17;
+  const trTot = document.createElement("tr");
+  trTot.innerHTML = `<td><strong>Exact Column Sum</strong></td><td class="num"><strong>248</strong></td><td class="num"><strong>${tot.sal}</strong></td><td class="num"><strong>${tot.murr}</strong></td><td class="num"><strong>${tot.q}</strong></td><td class="num"><strong>${tot.joe}</strong></td>`;
+  seasonBody.appendChild(trTot);
+
+  // --- Monte Carlo bars ---
+  const mcBox = document.getElementById("mcBars");
+  ["sal", "murr", "q", "joe"].forEach(sid => {
+    const pct = audit.monte_carlo.win_rates_pct[sid];
+    const cnt = audit.monte_carlo.win_counts[sid];
+    const row = document.createElement("div");
+    row.className = "bar-row";
+    row.innerHTML =
+      `<div class="bar-meta"><span>${audit.subject_names[sid]}</span><span class="mono">${cnt} / ${audit.monte_carlo.draws} (${pct}%)</span></div>` +
+      `<div class="bar-track"><div class="bar-fill ${sid === 'sal' ? 'bar-sal' : ''}" style="width:${pct}%"></div></div>`;
+    mcBox.appendChild(row);
+  });
+
+  // --- Receipt vault ---
+  const recBox = document.getElementById("receiptList");
+  receipts.forEach(r => {
+    const card = document.createElement("div");
+    card.className = "receipt-card";
+    const head = document.createElement("div");
+    head.className = "receipt-head";
+    head.textContent = `${r.receipt_id} | ${r.source_title} | SHA-256: ${r.sha256.slice(0, 16)}...`;
+    const body = document.createElement("pre");
+    body.className = "receipt-body";
+    body.textContent = r.content;
+    card.appendChild(head);
+    card.appendChild(body);
+    recBox.appendChild(card);
+  });
+
+  // --- Procedural Web Audio Eruption Synth (zero binary assets) ---
+  let audioEnabled = false;
+  let audioCtx = null;
+  const soundBtn = document.getElementById("soundBtn");
+  soundBtn.addEventListener("click", () => {
+    audioEnabled = !audioEnabled;
+    soundBtn.textContent = audioEnabled ? "AUDIO: ON (WEB AUDIO SYNTH)" : "AUDIO: OFF (WEB AUDIO SYNTH)";
+  });
+  function playRumble() {
+    if (!audioEnabled) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const dur = 1.4;
+      const now = audioCtx.currentTime;
+      const bufSize = Math.floor(audioCtx.sampleRate * dur);
+      const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+      const out = buf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) out[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.45));
+      const src = audioCtx.createBufferSource();
+      src.buffer = buf;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(160, now);
+      filter.frequency.exponentialRampToValueAtTime(45, now + dur);
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.35, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + dur);
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      src.start();
+    } catch (e) {}
+  }
+
+  // --- Procedural Volcano & Seismograph Canvas ---
+  const vCanvas = document.getElementById("volcanoCanvas");
+  const vCtx = vCanvas.getContext("2d");
+  const sCanvas = document.getElementById("seismoCanvas");
+  const sCtx = sCanvas.getContext("2d");
+
+  let eruptionEnergy = 0.25;
+  const particles = [];
+  const seismoHistory = new Array(130).fill(0);
+
+  function spawnParticle(burst) {
+    const cx = vCanvas.width * 0.5;
+    const cy = vCanvas.height * 0.34;
+    const spread = burst ? 7.5 : 2.6;
+    const isPizza = burst && Math.random() < 0.22;
+    particles.push({
+      x: cx + (Math.random() - 0.5) * 34,
+      y: cy + (Math.random() - 0.5) * 8,
+      vx: (Math.random() - 0.5) * spread,
+      vy: -(Math.random() * (burst ? 7.5 : 3.2) + 1.5),
+      size: isPizza ? 9 : (Math.random() * 4.5 + 2),
+      life: 1.0,
+      decay: Math.random() * 0.015 + 0.008,
+      isPizza: isPizza,
+      rot: Math.random() * Math.PI * 2,
+      color: Math.random() < 0.5 ? "#ff4d1a" : "#f5c842"
+    });
+  }
+
+  function drawVolcano() {
+    const w = vCanvas.width, h = vCanvas.height;
+    const grad = vCtx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, "#120705");
+    grad.addColorStop(0.6, "#260f08");
+    grad.addColorStop(1, "#0d0806");
+    vCtx.fillStyle = grad;
+    vCtx.fillRect(0, 0, w, h);
+
+    // Glow behind crater
+    const glowR = 130 + eruptionEnergy * 160;
+    const rg = vCtx.createRadialGradient(w * 0.5, h * 0.34, 12, w * 0.5, h * 0.34, glowR);
+    rg.addColorStop(0, `rgba(255, 140, 30, ${0.35 + eruptionEnergy * 0.45})`);
+    rg.addColorStop(0.5, `rgba(255, 60, 15, ${0.18 + eruptionEnergy * 0.25})`);
+    rg.addColorStop(1, "rgba(0,0,0,0)");
+    vCtx.fillStyle = rg;
+    vCtx.fillRect(0, 0, w, h);
+
+    // Mountain silhouette
+    vCtx.beginPath();
+    vCtx.moveTo(w * 0.14, h);
+    vCtx.lineTo(w * 0.43, h * 0.34);
+    vCtx.lineTo(w * 0.50, h * 0.37);
+    vCtx.lineTo(w * 0.57, h * 0.34);
+    vCtx.lineTo(w * 0.86, h);
+    vCtx.closePath();
+    vCtx.fillStyle = "#1b1310";
+    vCtx.fill();
+
+    // Glowing magma veins
+    vCtx.strokeStyle = `rgba(255, 92, 26, ${0.45 + eruptionEnergy * 0.5})`;
+    vCtx.lineWidth = 2.5;
+    vCtx.beginPath();
+    vCtx.moveTo(w * 0.50, h * 0.37);
+    vCtx.lineTo(w * 0.48, h * 0.55);
+    vCtx.lineTo(w * 0.42, h * 0.72);
+    vCtx.moveTo(w * 0.50, h * 0.37);
+    vCtx.lineTo(w * 0.54, h * 0.60);
+    vCtx.lineTo(w * 0.61, h * 0.80);
+    vCtx.stroke();
+
+    // Spawn ambient embers
+    if (Math.random() < 0.45 + eruptionEnergy * 0.55) spawnParticle(eruptionEnergy > 0.5);
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.11;
+      p.life -= p.decay;
+      p.rot += 0.08;
+      if (p.life <= 0) { particles.splice(i, 1); continue; }
+      vCtx.save();
+      vCtx.globalAlpha = Math.max(0, p.life);
+      vCtx.translate(p.x, p.y);
+      if (p.isPizza) {
+        vCtx.rotate(p.rot);
+        vCtx.beginPath();
+        vCtx.moveTo(0, -p.size);
+        vCtx.lineTo(p.size * 0.8, p.size);
+        vCtx.lineTo(-p.size * 0.8, p.size);
+        vCtx.closePath();
+        vCtx.fillStyle = "#f5c842";
+        vCtx.fill();
+        vCtx.fillStyle = "#d92b11";
+        vCtx.beginPath();
+        vCtx.arc(0, 1, 2.2, 0, Math.PI * 2);
+        vCtx.fill();
+      } else {
+        vCtx.fillStyle = p.color;
+        vCtx.beginPath();
+        vCtx.arc(0, 0, p.size, 0, Math.PI * 2);
+        vCtx.fill();
+      }
+      vCtx.restore();
+    }
+    eruptionEnergy = Math.max(0.22, eruptionEnergy * 0.985);
+  }
+
+  function drawSeismo() {
+    const w = sCanvas.width, h = sCanvas.height;
+    const amp = 4 + eruptionEnergy * 38;
+    seismoHistory.shift();
+    seismoHistory.push((Math.random() - 0.5) * 2 * amp);
+
+    sCtx.fillStyle = "#0a0807";
+    sCtx.fillRect(0, 0, w, h);
+    sCtx.strokeStyle = "#261b15";
+    sCtx.lineWidth = 1;
+    sCtx.beginPath();
+    sCtx.moveTo(0, h / 2);
+    sCtx.lineTo(w, h / 2);
+    sCtx.stroke();
+
+    sCtx.strokeStyle = eruptionEnergy > 0.5 ? "#ff4d1a" : "#f5c842";
+    sCtx.lineWidth = 2;
+    sCtx.beginPath();
+    for (let i = 0; i < seismoHistory.length; i++) {
+      const x = (i / (seismoHistory.length - 1)) * w;
+      const y = h / 2 + seismoHistory[i];
+      if (i === 0) sCtx.moveTo(x, y);
+      else sCtx.lineTo(x, y);
+    }
+    sCtx.stroke();
+  }
+
+  function tick() {
+    drawVolcano();
+    drawSeismo();
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  document.getElementById("eruptBtn").addEventListener("click", () => {
+    eruptionEnergy = 1.0;
+    for (let i = 0; i < 65; i++) spawnParticle(true);
+    playRumble();
+    const hero = document.getElementById("heroBox");
+    hero.classList.remove("shaking");
+    void hero.offsetWidth;
+    hero.classList.add("shaking");
+    document.getElementById("seismoStatus").innerHTML =
+      "Status: <strong>ERUPTING (BOOM = 2,655)</strong> &mdash; Pyroclastic pizza grease detected. Check Tab 3 (Ash Audit) to see if any of it is real.";
+  });
+})();
+</script>
+</body>
+</html>

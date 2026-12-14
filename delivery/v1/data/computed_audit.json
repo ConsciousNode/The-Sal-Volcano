@@ -1,0 +1,330 @@
+{
+  "claim_m1": "Sal Vulcano is a walking, talking, pizza-grease-covered geological event, and the Volcanic Index proves it.",
+  "verdict_headline": "MOSTLY ADVOCACY-DRIVEN (64.2% of Sal's score and 95.1% of his lead over #2 are advocacy artifacts)",
+  "sal_boom": 2655,
+  "decomposition": {
+    "sal_total_boom": 2655,
+    "empirical_show_punishments_c1": 850,
+    "shared_staten_island_baseline": 100,
+    "advocacy_padding_points": 1705,
+    "advocacy_share_of_total_pct": 64.2,
+    "sal_margin_over_murr_total": 1625,
+    "c1_margin_over_murr": 80,
+    "advocacy_margin_over_murr": 1545,
+    "advocacy_share_of_margin_pct": 95.1
+  },
+  "wiki_arithmetic_audit": {
+    "source": "R07 (Impractical Jokers Wiki Fandom S1-S10E17 table)",
+    "printed_totals": {
+      "q": 61,
+      "murr": 76,
+      "sal": 85,
+      "joe": 47
+    },
+    "exact_column_sums": {
+      "sal": 85,
+      "murr": 77,
+      "q": 61,
+      "joe": 48
+    },
+    "discrepancies": [
+      "Murr printed total 76 vs exact column sum 77 (+1)",
+      "Joe printed total 47 vs exact column sum 48 (+1)"
+    ]
+  },
+  "s1_s8_significance": {
+    "episodes": 205,
+    "sal_punishments": 68,
+    "murr_punishments": 64,
+    "sal_rate_pct": 33.17,
+    "murr_rate_pct": 31.22,
+    "diff_pct_points": 1.95,
+    "z_stat": 0.4228,
+    "p_value": 0.6724,
+    "statistically_significant_at_0_05": false
+  },
+  "scenarios": [
+    {
+      "id": "A0",
+      "name": "Baseline Magma v1 (Advocacy Formula)",
+      "description": "Unmodified Magma formula used by the Eruption.",
+      "scores": {
+        "sal": 2655,
+        "murr": 1030,
+        "q": 910,
+        "joe": 705
+      },
+      "leaderboard": [
+        {
+          "rank": 1,
+          "id": "sal",
+          "score": 2655
+        },
+        {
+          "rank": 2,
+          "id": "murr",
+          "score": 1030
+        },
+        {
+          "rank": 3,
+          "id": "q",
+          "score": 910
+        },
+        {
+          "rank": 4,
+          "id": "joe",
+          "score": 705
+        }
+      ],
+      "sal_rank": 1,
+      "winner": "sal",
+      "sal_lead_pct_over_second": 157.77
+    },
+    {
+      "id": "A1",
+      "name": "Drop Nominative Determinism (C2 = 0)",
+      "description": "Removes the 500-point surname pun ('Vulcano' == volcanic island).",
+      "scores": {
+        "sal": 2155,
+        "murr": 1030,
+        "q": 910,
+        "joe": 705
+      },
+      "leaderboard": [
+        {
+          "rank": 1,
+          "id": "sal",
+          "score": 2155
+        },
+        {
+          "rank": 2,
+          "id": "murr",
+          "score": 1030
+        },
+        {
+          "rank": 3,
+          "id": "q",
+          "score": 910
+        },
+        {
+          "rank": 4,
+          "id": "joe",
+          "score": 705
+        }
+      ],
+      "sal_rank": 1,
+      "winner": "sal",
+      "sal_lead_pct_over_second": 109.22
+    },
+    {
+      "id": "A2",
+      "name": "Symmetric Food Coding (No Surname Pun; 100 pts/Food Fact)",
+      "description": "Removes surname pun and scores every documented food fact equally (including Joe's 14 food-named dogs and food memoir).",
+      "scores": {
+        "sal": 1905,
+        "murr": 1030,
+        "q": 910,
+        "joe": 2155
+      },
+      "leaderboard": [
+        {
+          "rank": 1,
+          "id": "joe",
+          "score": 2155
+        },
+        {
+          "rank": 2,
+          "id": "sal",
+          "score": 1905
+        },
+        {
+          "rank": 3,
+          "id": "murr",
+          "score": 1030
+        },
+        {
+          "rank": 4,
+          "id": "q",
+          "score": 910
+        }
+      ],
+      "sal_rank": 2,
+      "winner": "joe",
+      "sal_lead_pct_over_second": -11.6
+    },
+    {
+      "id": "A3",
+      "name": "Pure Show Punishments Only (Wiki S1-S10E17)",
+      "description": "Strips all trivia/advocacy components (C2-C6); retains only raw documented punishments (R07 column sums).",
+      "scores": {
+        "sal": 85,
+        "murr": 77,
+        "q": 61,
+        "joe": 48
+      },
+      "leaderboard": [
+        {
+          "rank": 1,
+          "id": "sal",
+          "score": 85
+        },
+        {
+          "rank": 2,
+          "id": "murr",
+          "score": 77
+        },
+        {
+          "rank": 3,
+          "id": "q",
+          "score": 61
+        },
+        {
+          "rank": 4,
+          "id": "joe",
+          "score": 48
+        }
+      ],
+      "sal_rank": 1,
+      "winner": "sal",
+      "sal_lead_pct_over_second": 10.39
+    },
+    {
+      "id": "A4",
+      "name": "Exposure-Normalized Punishment Rate % (S1-S8 Shared 205 Eps, Wiki R07)",
+      "description": "Controls for Joe's S9 departure by restricting to S1-S8 (205 shared eps). Sal vs Murr two-proportion z=0.4228, p=0.6724 (not statistically significant).",
+      "scores": {
+        "sal": 33.17,
+        "murr": 31.22,
+        "q": 24.88,
+        "joe": 21.46
+      },
+      "leaderboard": [
+        {
+          "rank": 1,
+          "id": "sal",
+          "score": 33.17
+        },
+        {
+          "rank": 2,
+          "id": "murr",
+          "score": 31.22
+        },
+        {
+          "rank": 3,
+          "id": "q",
+          "score": 24.88
+        },
+        {
+          "rank": 4,
+          "id": "joe",
+          "score": 21.46
+        }
+      ],
+      "sal_rank": 1,
+      "winner": "sal",
+      "sal_lead_pct_over_second": 6.25,
+      "z_stat_sal_vs_murr": 0.4228,
+      "p_value_sal_vs_murr": 0.6724
+    },
+    {
+      "id": "A5",
+      "name": "Alternative Public Source (Reddit S1-S8 Fan Tally, R08)",
+      "description": "Replaces Fandom Wiki S1-S8 with independent r/ImpracticalJokers S1-S8 tally (+/-5 error). James Murray (62) overtakes Sal Vulcano (61).",
+      "scores": {
+        "sal": 61,
+        "murr": 62,
+        "q": 45,
+        "joe": 43
+      },
+      "leaderboard": [
+        {
+          "rank": 1,
+          "id": "murr",
+          "score": 62
+        },
+        {
+          "rank": 2,
+          "id": "sal",
+          "score": 61
+        },
+        {
+          "rank": 3,
+          "id": "q",
+          "score": 45
+        },
+        {
+          "rank": 4,
+          "id": "joe",
+          "score": 43
+        }
+      ],
+      "sal_rank": 2,
+      "winner": "murr",
+      "sal_lead_pct_over_second": -1.61
+    },
+    {
+      "id": "A6",
+      "name": "Broadened Neutral Career & Endurance Control Index",
+      "description": "Replaces Sal-tailored proxies with symmetric public achievements from the same Wikipedia bios (books authored, FDNY service, podcasts, episodes, punishments).",
+      "scores": {
+        "sal": 979,
+        "murr": 1459,
+        "q": 1419,
+        "joe": 839
+      },
+      "leaderboard": [
+        {
+          "rank": 1,
+          "id": "murr",
+          "score": 1459
+        },
+        {
+          "rank": 2,
+          "id": "q",
+          "score": 1419
+        },
+        {
+          "rank": 3,
+          "id": "sal",
+          "score": 979
+        },
+        {
+          "rank": 4,
+          "id": "joe",
+          "score": 839
+        }
+      ],
+      "sal_rank": 3,
+      "winner": "murr",
+      "sal_lead_pct_over_second": -32.9
+    }
+  ],
+  "reversals_where_sal_loses_rank_1": [
+    "A2",
+    "A5",
+    "A6"
+  ],
+  "monte_carlo": {
+    "seed": 20261213,
+    "draws": 1000,
+    "win_counts": {
+      "sal": 676,
+      "murr": 191,
+      "q": 85,
+      "joe": 48
+    },
+    "win_rates_pct": {
+      "sal": 67.6,
+      "murr": 19.1,
+      "q": 8.5,
+      "joe": 4.8
+    },
+    "sal_avg_rank": 1.48
+  },
+  "subject_names": {
+    "sal": "Sal Vulcano",
+    "murr": "James Murray",
+    "q": "Brian Quinn",
+    "joe": "Joe Gatto"
+  }
+}

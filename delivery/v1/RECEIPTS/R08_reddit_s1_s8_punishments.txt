@@ -1,0 +1,14 @@
+RECEIPT_ID: R08
+SOURCE_TITLE: Total thumbs down and punishment count in series history (seasons 1-8) - r/ImpracticalJokers
+URL: https://www.reddit.com/r/ImpracticalJokers/comments/mznkq3/total_thumbs_down_and_punishment_count_in_series/
+RETRIEVED_DATE: 2026-12-13
+PUBLISHED_DATE: 2021-04-27
+
+VERIFIED EXCERPTS:
+- Independent community tally covering Seasons 1–8 (all episodes including live episodes, joker vs joker, bonus footage, stoop sessions, British Invasion, and Clash of the Jokers; excluding Season 9 and the movie):
+  Murr: 62
+  Sal: 61
+  Q: 45
+  Joe: 43
+- Stated margin of error: +/- 5 per Joker.
+- Audit significance: Under this independent public tally of the exact same 8-season window, James Murray (62) edges out Sal Vulcano (61), reversing Sal's #1 rank on raw punishments.
